@@ -2,13 +2,14 @@
 
 use FriendsOfRedaxo\AiPlatform\Service;
 use PHPUnit\Framework\TestCase;
-use Symfony\AI\Platform\Test\InMemoryPlatform;
+use Symfony\AI\Platform\PlatformInterface;
+use Symfony\AI\Platform\Test\MockPlatformFactory;
 
 /**
  * Service::testConnection(), behind the "Test connection" button (issue #21).
  *
  * A fixture profile is created, and its platform is swapped in the service's
- * per-request cache for an InMemoryPlatform. Nothing goes over the network.
+ * per-request cache for a mock platform. Nothing goes over the network.
  *
  * @internal
  */
@@ -40,7 +41,7 @@ final class ai_platform_connection_test_test extends TestCase
         $sql->delete();
     }
 
-    private function usePlatform(InMemoryPlatform $platform): void
+    private function usePlatform(PlatformInterface $platform): void
     {
         $cache = new ReflectionProperty(Service::class, 'platformCache');
         $cache->setValue(Service::getInstance(), [$this->profileId => $platform] + $cache->getValue(Service::getInstance()));
@@ -50,7 +51,7 @@ final class ai_platform_connection_test_test extends TestCase
     {
         /** @var list<array<string, mixed>> $calls */
         $calls = [];
-        $this->usePlatform(new InMemoryPlatform(static function ($model, $input, array $options) use (&$calls): string {
+        $this->usePlatform(MockPlatformFactory::createPlatform(static function ($model, $input, array $options) use (&$calls): string {
             $calls[] = $options;
             if (array_key_exists('temperature', $options)) {
                 throw new RuntimeException("Unsupported parameter: 'temperature' is not supported with this model.");
@@ -68,7 +69,7 @@ final class ai_platform_connection_test_test extends TestCase
     {
         /** @var list<array<string, mixed>> $calls */
         $calls = [];
-        $this->usePlatform(new InMemoryPlatform(static function ($model, $input, array $options) use (&$calls): string {
+        $this->usePlatform(MockPlatformFactory::createPlatform(static function ($model, $input, array $options) use (&$calls): string {
             $calls[] = $options;
 
             return 'OK';
@@ -81,7 +82,7 @@ final class ai_platform_connection_test_test extends TestCase
 
     public function testOtherErrorsStillFail(): void
     {
-        $this->usePlatform(new InMemoryPlatform(static function (): string {
+        $this->usePlatform(MockPlatformFactory::createPlatform(static function (): string {
             throw new RuntimeException('Incorrect API key provided');
         }));
 

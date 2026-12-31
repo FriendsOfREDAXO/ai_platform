@@ -12,6 +12,9 @@
 namespace Symfony\Component\HttpClient;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpClient\Exception\BlockedHostException;
+use Symfony\Component\HttpClient\Internal\ArrayBodyCaster;
+use Symfony\Component\HttpClient\Internal\HttpDateTrait;
 use Symfony\Component\HttpClient\Response\AsyncContext;
 use Symfony\Component\HttpClient\Response\AsyncResponse;
 use Symfony\Component\HttpClient\Retry\GenericRetryStrategy;
@@ -30,9 +33,11 @@ use Symfony\Contracts\Service\ResetInterface;
 class RetryableHttpClient implements HttpClientInterface, ResetInterface
 {
     use AsyncDecoratorTrait;
+    use HttpDateTrait;
 
     private RetryStrategyInterface $strategy;
     private array $baseUris = [];
+    private array $defaultBody = [];
 
     /**
      * @param int $maxRetries The maximum number of times to retry
@@ -60,6 +65,10 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
             }
         }
 
+        if (\array_key_exists('body', $options)) {
+            $clone->defaultBody = ['body' => $options['body']];
+        }
+
         $clone->maxRetries = (int) ($options['max_retries'] ?? $this->maxRetries);
         unset($options['max_retries']);
 
@@ -81,7 +90,10 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
             return new AsyncResponse($this->client, $method, $url, $options);
         }
 
-        return new AsyncResponse($this->client, $method, $url, $options, function (ChunkInterface $chunk, AsyncContext $context) use ($method, $url, $options, $maxRetries, &$baseUris) {
+        $options += $this->defaultBody;
+        $rewindBody = self::createBodyRewinder($options);
+
+        return new AsyncResponse($this->client, $method, $url, $options, function (ChunkInterface $chunk, AsyncContext $context) use ($method, $url, $options, $maxRetries, &$baseUris, $rewindBody) {
             static $retryCount = 0;
             static $content = '';
             static $firstChunk;
@@ -97,6 +109,16 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
                 // catch TransportExceptionInterface to send it to the strategy
             }
             if (null !== $exception) {
+                for ($e = $exception; null !== $e && !$e instanceof BlockedHostException; $e = $e->getPrevious()) {
+                }
+
+                // a blocked host stays blocked
+                if (null !== $e) {
+                    yield from $this->passthru($context, $firstChunk, $content, $chunk);
+
+                    return;
+                }
+
                 // always retry request that fail to resolve DNS
                 if ('' !== $context->getInfo('primary_ip')) {
                     $shouldRetry = $this->strategy->shouldRetry($context, null, $exception);
@@ -142,6 +164,12 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
                 }
             }
 
+            if (!$rewindBody()) {
+                yield from $this->passthru($context, $firstChunk, $content, $chunk);
+
+                return;
+            }
+
             $context->getResponse()->cancel();
 
             $delay = $this->getDelayFromHeader($context->getHeaders()) ?? $this->strategy->getDelay($context, !$exception && $chunk->isLast() ? $content : null, $exception);
@@ -168,15 +196,74 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
     {
         if (null !== $after = $headers['retry-after'][0] ?? null) {
             if (is_numeric($after)) {
-                return (int) ($after * 1000);
+                if (0 > $delay = $after * 1000) {
+                    return null;
+                }
+
+                return $delay < \PHP_INT_MAX ? (int) $delay : \PHP_INT_MAX;
             }
 
-            if (false !== $time = strtotime($after)) {
-                return max(0, $time - time()) * 1000;
+            if (null !== $time = self::parseHttpDate($after)) {
+                // on 32-bit PHP, a delay of more than 24 days doesn't fit in an integer of milliseconds
+                return min(max(0, $time - time()) * 1000, \PHP_INT_MAX);
             }
         }
 
         return null;
+    }
+
+    /**
+     * Returns a closure that rewinds the streams of the body, or that returns false when the body was already read and cannot be sent again.
+     */
+    private static function createBodyRewinder(array &$options): \Closure
+    {
+        $body = $options['body'] ?? '';
+        $read = false;
+
+        if ($body instanceof \Iterator && self::isOneShotIterator($body)) {
+            $options['body'] = static function () use ($body, &$read) {
+                $read = true;
+
+                yield from $body;
+            };
+        } elseif ($body instanceof \Closure && !(new \ReflectionFunction($body))->isGenerator()) {
+            $options['body'] = static function (int $size) use ($body, &$read) {
+                $read = true;
+
+                return $body($size);
+            };
+        }
+
+        $streams = [];
+        $collect = static function ($stream) use (&$streams): void {
+            $streams[] = [$stream, ftell($stream), stream_get_meta_data($stream)['seekable']];
+        };
+
+        if (\is_array($body)) {
+            ArrayBodyCaster::cast($body, $collect);
+        } elseif (\is_resource($body)) {
+            $collect($body);
+        }
+
+        return static function () use (&$read, $streams): bool {
+            if ($read) {
+                return false;
+            }
+
+            foreach ($streams as [$stream, $offset, $seekable]) {
+                if (false === $offset || !$seekable && ftell($stream) !== $offset) {
+                    return false;
+                }
+            }
+
+            foreach ($streams as [$stream, $offset, $seekable]) {
+                if ($seekable && 0 !== fseek($stream, $offset)) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
     }
 
     private function passthru(AsyncContext $context, ?ChunkInterface $firstChunk, string &$content, ChunkInterface $lastChunk): \Generator
@@ -207,5 +294,28 @@ class RetryableHttpClient implements HttpClientInterface, ResetInterface
         }
 
         return $options;
+    }
+
+    private static function isOneShotIterator(\Iterator $body): bool
+    {
+        if ($body instanceof \AppendIterator) {
+            foreach ($body->getArrayIterator() as $part) {
+                if (self::isOneShotIterator($part)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if ($body instanceof \NoRewindIterator || $body instanceof \Generator || $body instanceof \SplHeap || $body instanceof \SplPriorityQueue) {
+            return true;
+        }
+
+        if ($body instanceof \IteratorIterator) {
+            return null !== ($inner = $body->getInnerIterator()) && self::isOneShotIterator($inner);
+        }
+
+        return $body instanceof \SplDoublyLinkedList && ($body->getIteratorMode() & \SplDoublyLinkedList::IT_MODE_DELETE);
     }
 }

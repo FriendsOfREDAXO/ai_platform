@@ -16,6 +16,7 @@ use Symfony\AI\Platform\Exception\InvalidArgumentException;
 use Symfony\AI\Platform\JsonBodyEncodingTrait;
 use Symfony\AI\Platform\Model;
 use Symfony\AI\Platform\ModelClientInterface;
+use Symfony\AI\Platform\PlatformOptions;
 use Symfony\AI\Platform\Result\RawHttpResult;
 use Symfony\AI\Platform\StructuredOutput\PlatformSubscriber;
 use Symfony\Component\HttpClient\EventSourceHttpClient;
@@ -71,10 +72,17 @@ final class ModelClient implements ModelClientInterface
             unset($options[PlatformSubscriber::RESPONSE_FORMAT]);
         }
 
+        // generationConfig expects the camelCase "maxOutputTokens" and rejects unknown fields
+        if (isset($options[PlatformOptions::MAX_OUTPUT_TOKENS])) {
+            $options['maxOutputTokens'] ??= $options[PlatformOptions::MAX_OUTPUT_TOKENS];
+            unset($options[PlatformOptions::MAX_OUTPUT_TOKENS]);
+        }
+
         $config = ['generationConfig' => $options];
         unset($config['generationConfig']['stream']);
         unset($config['generationConfig']['tools']);
         unset($config['generationConfig']['tool_config']);
+        unset($config['generationConfig']['service_tier']);
         unset($config['generationConfig']['server_tools']);
 
         if ([] === $config['generationConfig']) {
@@ -89,6 +97,10 @@ final class ModelClient implements ModelClientInterface
         if (isset($options['tool_config'])) {
             $config['tool_config'] = $options['tool_config'];
             unset($options['tool_config']);
+        }
+
+        if (isset($options['service_tier'])) {
+            $config['service_tier'] = $options['service_tier'];
         }
 
         foreach ($options['server_tools'] ?? [] as $tool => $params) {

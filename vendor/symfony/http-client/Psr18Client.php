@@ -27,6 +27,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\Internal\HttplugWaitLoop;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -106,24 +107,39 @@ final class Psr18Client implements ClientInterface, RequestFactoryInterface, Str
                 if ($body->isSeekable()) {
                     try {
                         $body->seek(0);
-                    } catch (\RuntimeException) {
-                        // ignore
+                    } catch (\RuntimeException $e) {
+                        if (0 !== $body->tell()) {
+                            throw new TransportException('Cannot rewind the request body.', 0, $e);
+                        }
                     }
                 }
 
                 $body = $body->getContents();
             } else {
-                $body = static function (int $size) use ($body) {
+                $length = 0 < $size ? (int) $size : null;
+                $body = static function (int $size) use ($body, $length) {
                     if ($body->isSeekable()) {
                         try {
                             $body->seek(0);
-                        } catch (\RuntimeException) {
-                            // ignore
+                        } catch (\RuntimeException $e) {
+                            if (0 !== $body->tell()) {
+                                throw new TransportException('Cannot rewind the request body.', 0, $e);
+                            }
                         }
                     }
 
                     while (!$body->eof()) {
-                        yield $body->read($size);
+                        $data = $body->read($size);
+
+                        if (null !== $length && 0 > $length -= \strlen($data)) {
+                            throw new TransportException('Uploaded stream is longer than expected.');
+                        }
+
+                        yield $data;
+                    }
+
+                    if ($length) {
+                        throw new TransportException('Uploaded stream is shorter than expected.');
                     }
                 };
             }
@@ -137,7 +153,8 @@ final class Psr18Client implements ClientInterface, RequestFactoryInterface, Str
                 $options['http_version'] = $request->getProtocolVersion();
             }
 
-            $response = $this->client->request($request->getMethod(), (string) $request->getUri(), $options);
+            // PSR-7 URIs are not URI templates
+            $response = $this->client->request($request->getMethod(), strtr((string) $request->getUri(), ['{' => '%7B', '}' => '%7D']), $options);
 
             return HttplugWaitLoop::createPsr7Response($this->responseFactory, $this->streamFactory, $this->client, $response, false);
         } catch (TransportExceptionInterface $e) {

@@ -21,15 +21,15 @@ class ComposerStaticInitc90d8c3746bf6b14c49bc742dcf90d7d
     );
 
     public static $prefixLengthsPsr4 = array (
-        'p' =>
+        'p' => 
         array (
             'phpDocumentor\\Reflection\\' => 25,
         ),
-        'W' =>
+        'W' => 
         array (
             'Webmozart\\Assert\\' => 17,
         ),
-        'S' =>
+        'S' => 
         array (
             'Symfony\\Polyfill\\Uuid\\' => 22,
             'Symfony\\Polyfill\\Php85\\' => 23,
@@ -66,7 +66,7 @@ class ComposerStaticInitc90d8c3746bf6b14c49bc742dcf90d7d
             'Symfony\\AI\\Platform\\' => 20,
             'Symfony\\AI\\Agent\\' => 17,
         ),
-        'P' =>
+        'P' => 
         array (
             'Psr\\Log\\' => 8,
             'Psr\\EventDispatcher\\' => 20,
@@ -74,196 +74,196 @@ class ComposerStaticInitc90d8c3746bf6b14c49bc742dcf90d7d
             'Psr\\Clock\\' => 10,
             'PHPStan\\PhpDocParser\\' => 21,
         ),
-        'O' =>
+        'O' => 
         array (
             'OskarStark\\Enum\\' => 16,
         ),
-        'F' =>
+        'F' => 
         array (
             'FriendsOfRedaxo\\AiPlatform\\' => 27,
         ),
-        'D' =>
+        'D' => 
         array (
             'Doctrine\\Deprecations\\' => 22,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'phpDocumentor\\Reflection\\' =>
+        'phpDocumentor\\Reflection\\' => 
         array (
             0 => __DIR__ . '/..' . '/phpdocumentor/reflection-docblock/src',
             1 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
             2 => __DIR__ . '/..' . '/phpdocumentor/reflection-common/src',
         ),
-        'Webmozart\\Assert\\' =>
+        'Webmozart\\Assert\\' => 
         array (
             0 => __DIR__ . '/..' . '/webmozart/assert/src',
         ),
-        'Symfony\\Polyfill\\Uuid\\' =>
+        'Symfony\\Polyfill\\Uuid\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-uuid',
         ),
-        'Symfony\\Polyfill\\Php85\\' =>
+        'Symfony\\Polyfill\\Php85\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php85',
         ),
-        'Symfony\\Polyfill\\Php84\\' =>
+        'Symfony\\Polyfill\\Php84\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php84',
         ),
-        'Symfony\\Polyfill\\Php83\\' =>
+        'Symfony\\Polyfill\\Php83\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php83',
         ),
-        'Symfony\\Polyfill\\Mbstring\\' =>
+        'Symfony\\Polyfill\\Mbstring\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
         ),
-        'Symfony\\Polyfill\\Intl\\Normalizer\\' =>
+        'Symfony\\Polyfill\\Intl\\Normalizer\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer',
         ),
-        'Symfony\\Polyfill\\Intl\\Grapheme\\' =>
+        'Symfony\\Polyfill\\Intl\\Grapheme\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-intl-grapheme',
         ),
-        'Symfony\\Polyfill\\Ctype\\' =>
+        'Symfony\\Polyfill\\Ctype\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
         ),
-        'Symfony\\Contracts\\Service\\' =>
+        'Symfony\\Contracts\\Service\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/service-contracts',
         ),
-        'Symfony\\Contracts\\HttpClient\\' =>
+        'Symfony\\Contracts\\HttpClient\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/http-client-contracts',
         ),
-        'Symfony\\Contracts\\EventDispatcher\\' =>
+        'Symfony\\Contracts\\EventDispatcher\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/event-dispatcher-contracts',
         ),
-        'Symfony\\Component\\Uid\\' =>
+        'Symfony\\Component\\Uid\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/uid',
         ),
-        'Symfony\\Component\\TypeInfo\\' =>
+        'Symfony\\Component\\TypeInfo\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/type-info',
         ),
-        'Symfony\\Component\\String\\' =>
+        'Symfony\\Component\\String\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/string',
         ),
-        'Symfony\\Component\\Serializer\\' =>
+        'Symfony\\Component\\Serializer\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/serializer',
         ),
-        'Symfony\\Component\\PropertyInfo\\' =>
+        'Symfony\\Component\\PropertyInfo\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/property-info',
         ),
-        'Symfony\\Component\\PropertyAccess\\' =>
+        'Symfony\\Component\\PropertyAccess\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/property-access',
         ),
-        'Symfony\\Component\\HttpClient\\' =>
+        'Symfony\\Component\\HttpClient\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/http-client',
         ),
-        'Symfony\\Component\\EventDispatcher\\' =>
+        'Symfony\\Component\\EventDispatcher\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/event-dispatcher',
         ),
-        'Symfony\\Component\\Clock\\' =>
+        'Symfony\\Component\\Clock\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/clock',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Scaleway\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Scaleway\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-scaleway-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Replicate\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Replicate\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-replicate-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\OpenRouter\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\OpenRouter\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-open-router-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\OpenResponses\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\OpenResponses\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-open-responses-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\OpenAi\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\OpenAi\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-open-ai-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Ollama\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Ollama\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-ollama-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Mistral\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Mistral\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-mistral-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Meta\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Meta\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-meta-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Generic\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Generic\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-generic-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Gemini\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Gemini\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-gemini-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Cerebras\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Cerebras\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-cerebras-platform',
         ),
-        'Symfony\\AI\\Platform\\Bridge\\Anthropic\\' =>
+        'Symfony\\AI\\Platform\\Bridge\\Anthropic\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-anthropic-platform',
         ),
-        'Symfony\\AI\\Platform\\' =>
+        'Symfony\\AI\\Platform\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-platform/src',
         ),
-        'Symfony\\AI\\Agent\\' =>
+        'Symfony\\AI\\Agent\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/ai-agent/src',
         ),
-        'Psr\\Log\\' =>
+        'Psr\\Log\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/log/src',
         ),
-        'Psr\\EventDispatcher\\' =>
+        'Psr\\EventDispatcher\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/event-dispatcher/src',
         ),
-        'Psr\\Container\\' =>
+        'Psr\\Container\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/container/src',
         ),
-        'Psr\\Clock\\' =>
+        'Psr\\Clock\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/clock/src',
         ),
-        'PHPStan\\PhpDocParser\\' =>
+        'PHPStan\\PhpDocParser\\' => 
         array (
             0 => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src',
         ),
-        'OskarStark\\Enum\\' =>
+        'OskarStark\\Enum\\' => 
         array (
             0 => __DIR__ . '/..' . '/oskarstark/enum-helper/src',
         ),
-        'FriendsOfRedaxo\\AiPlatform\\' =>
+        'FriendsOfRedaxo\\AiPlatform\\' => 
         array (
             0 => __DIR__ . '/../..' . '/lib',
         ),
-        'Doctrine\\Deprecations\\' =>
+        'Doctrine\\Deprecations\\' => 
         array (
             0 => __DIR__ . '/..' . '/doctrine/deprecations/src',
         ),

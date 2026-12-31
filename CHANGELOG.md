@@ -5,6 +5,16 @@ Alle nennenswerten Änderungen an diesem AddOn.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Behoben
+
+- **Bildverständnis mit Ollama.** Profile vom Typ „Bildverständnis“ mit dem Anbieter Ollama scheiterten bei jedem Aufruf mit „Response does not contain message.“: Symfony AI 0.14 schickte das Bild im OpenAI-Format, das Ollamas `api/chat` ablehnt („cannot unmarshal array into … content of type string“). Symfony AI 0.15 übergibt Bilder im Feld `images`, wie Ollama es erwartet. Getestet mit einem lokalen Vision-Modell; Text, Verbindungstest und der Anbieter „Generic“ laufen unverändert.
+
+### Geändert
+
+- **Symfony AI auf 0.15 angehoben** (`symfony/ai-*` von `^0.14` auf `^0.15`). Dabei kommen auch die aktuellen Symfony-7.4-Komponenten mit (u. a. `symfony/serializer` 7.4.28). `vendor/` und `composer.lock` sind mitgepflegt. Der Unit-Test des Verbindungstests nutzt `MockPlatformFactory`, weil 0.15 `InMemoryPlatform` entfernt hat.
+
 ## [1.2.0] – 2026-10-24
 
 ### Hinzugefügt

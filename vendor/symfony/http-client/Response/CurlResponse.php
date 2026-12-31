@@ -33,7 +33,7 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
     use TransportResponseTrait;
 
     /**
-     * @var resource
+     * @var resource|null
      */
     private $debugBuffer;
 
@@ -56,9 +56,10 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             $this->debugBuffer = fopen('php://temp', 'w+');
             if (0x074000 === $curlVersion) {
                 fwrite($this->debugBuffer, 'Due to a bug in curl 7.64.0, the debug log is disabled; use another version to work around the issue.');
-            } else {
+            } elseif (curl_setopt($ch, \CURLOPT_STDERR, $this->debugBuffer)) {
                 curl_setopt($ch, \CURLOPT_VERBOSE, true);
-                curl_setopt($ch, \CURLOPT_STDERR, $this->debugBuffer);
+            } else {
+                $this->debugBuffer = null;
             }
         } else {
             $this->info['url'] = $ch;
@@ -100,19 +101,21 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
         }
 
         $execCounter = $multi->execCounter;
-        $this->info['pause_handler'] = static function (float $duration) use ($ch, $multi, $execCounter) {
+        $pauseExpiry = &$this->pauseExpiry;
+        $this->info['pause_handler'] = static function (float $duration) use ($ch, $multi, $execCounter, &$pauseExpiry) {
             if (0 < $duration) {
                 if ($execCounter === $multi->execCounter) {
                     curl_multi_remove_handle($multi->handle, $ch);
                 }
 
                 $lastExpiry = end($multi->pauseExpiries);
-                $multi->pauseExpiries[(int) $ch] = $duration += hrtime(true) / 1E9;
+                $multi->pauseExpiries[(int) $ch] = $pauseExpiry = $duration += hrtime(true) / 1E9;
                 if (false !== $lastExpiry && $lastExpiry > $duration) {
                     asort($multi->pauseExpiries);
                 }
                 curl_pause($ch, \CURLPAUSE_ALL);
             } else {
+                $pauseExpiry = min($pauseExpiry, hrtime(true) / 1E9);
                 unset($multi->pauseExpiries[(int) $ch]);
                 curl_pause($ch, \CURLPAUSE_CONT);
                 curl_multi_add_handle($multi->handle, $ch);
@@ -128,11 +131,13 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             curl_setopt($ch, \CURLOPT_PROGRESSFUNCTION, static function ($ch, $dlSize, $dlNow) use ($onProgress, &$info, $url, $multi, $debugBuffer) {
                 try {
                     $info['debug'] ??= '';
-                    rewind($debugBuffer);
-                    if (fstat($debugBuffer)['size']) {
-                        $info['debug'] .= stream_get_contents($debugBuffer);
+                    if (\is_resource($debugBuffer)) {
                         rewind($debugBuffer);
-                        ftruncate($debugBuffer, 0);
+                        if (fstat($debugBuffer)['size']) {
+                            $info['debug'] .= stream_get_contents($debugBuffer);
+                            rewind($debugBuffer);
+                            ftruncate($debugBuffer, 0);
+                        }
                     }
                     $onProgress($dlNow, $dlSize, $url + curl_getinfo($ch) + $info);
                 } catch (\Throwable $e) {
@@ -175,28 +180,21 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
         $multi->openHandles[$id] = [$ch, $options];
         curl_multi_add_handle($multi->handle, $ch);
 
-        $this->canary = new Canary(static function () use ($ch, $multi, $id) {
+        // Decorators call __destruct() on responses that can still be read (e.g. through toStream()), so the canary closes the debug buffer
+        $this->canary = new Canary(static function () use ($ch, $multi, $id, &$info, $debugBuffer) {
             unset($multi->pauseExpiries[$id], $multi->openHandles[$id], $multi->handlesActivity[$id]);
             curl_setopt($ch, \CURLOPT_PRIVATE, '_0');
+            $multi->handlesToRemove[$id] = $ch;
 
-            if ($multi->performing) {
-                return;
+            if (!$multi->performing) {
+                // Removing an unfinished handle calls the progress function one last time
+                self::removeHandles($multi);
             }
 
-            curl_multi_remove_handle($multi->handle, $ch);
-            curl_setopt_array($ch, [
-                \CURLOPT_NOPROGRESS => true,
-                \CURLOPT_PROGRESSFUNCTION => null,
-                \CURLOPT_HEADERFUNCTION => null,
-                \CURLOPT_WRITEFUNCTION => null,
-                \CURLOPT_READFUNCTION => null,
-                \CURLOPT_INFILE => null,
-            ]);
-
-            if (!$multi->openHandles) {
-                // Schedule DNS cache eviction for the next request
-                $multi->dnsCache->evictions = $multi->dnsCache->evictions ?: $multi->dnsCache->removals;
-                $multi->dnsCache->removals = $multi->dnsCache->hostnames = [];
+            if (\is_resource($debugBuffer)) {
+                rewind($debugBuffer);
+                $info['debug'] = ($info['debug'] ?? '').stream_get_contents($debugBuffer);
+                self::closeDebugBuffer($ch, $debugBuffer);
             }
         });
     }
@@ -214,11 +212,13 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             }
 
             $info['debug'] ??= '';
-            rewind($this->debugBuffer);
-            if (fstat($this->debugBuffer)['size']) {
-                $info['debug'] .= stream_get_contents($this->debugBuffer);
+            if (\is_resource($this->debugBuffer)) {
                 rewind($this->debugBuffer);
-                ftruncate($this->debugBuffer, 0);
+                if (fstat($this->debugBuffer)['size']) {
+                    $info['debug'] .= stream_get_contents($this->debugBuffer);
+                    rewind($this->debugBuffer);
+                    ftruncate($this->debugBuffer, 0);
+                }
             }
             $this->info = array_merge($this->info, $info);
             $waitFor = curl_getinfo($this->handle, \CURLINFO_PRIVATE);
@@ -241,22 +241,39 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             return $this->doGetContent($throw);
         } finally {
             $this->multi->performing = $performing;
+
+            if (!$performing) {
+                self::removeHandles($this->multi);
+            }
         }
     }
 
     public function __destruct()
     {
         try {
-            if (null === $this->timeout) {
-                return; // Unused pushed response
+            if (null !== $this->timeout) { // null on unused pushed responses
+                $this->doDestruct();
             }
-
-            $this->doDestruct();
         } finally {
             if ($this->handle instanceof \CurlHandle) {
                 curl_setopt($this->handle, \CURLOPT_VERBOSE, false);
             }
         }
+
+        // Unused pushed responses have no canary to close their debug buffer
+        if (!isset($this->canary) && \is_resource($this->debugBuffer)) {
+            self::closeDebugBuffer($this->handle, $this->debugBuffer);
+        }
+    }
+
+    /**
+     * @param resource $debugBuffer
+     */
+    private static function closeDebugBuffer(\CurlHandle $ch, $debugBuffer): void
+    {
+        curl_setopt($ch, \CURLOPT_VERBOSE, false);
+        curl_setopt($ch, \CURLOPT_STDERR, null);
+        fclose($debugBuffer);
     }
 
     private static function schedule(self $response, array &$runningResponses): void
@@ -326,6 +343,12 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
                 if (\CURLE_RECV_ERROR === $result && 'H' === $waitFor[0] && 400 <= ($responses[(int) $ch]->info['http_code'] ?? 0)) {
                     $multi->handlesActivity[$id][] = new FirstChunk();
                     curl_setopt($ch, \CURLOPT_PRIVATE, 'C'.$waitFor[1]);
+                } elseif (\CURLE_OK === $result && 'H' === $waitFor[0] && (401 !== curl_getinfo($ch, \CURLINFO_RESPONSE_CODE) || !isset($multi->openHandles[$id][1]['auth_ntlm']))) {
+                    // libcurl reports success when the connection closes before the end of the headers; a 401 ends in this state when curl gives up an NTLM handshake
+                    $multi->handlesActivity[$id][] = null;
+                    $multi->handlesActivity[$id][] = new TransportException(\sprintf('Connection closed before the end of the response headers for "%s".', curl_getinfo($ch, \CURLINFO_EFFECTIVE_URL)));
+
+                    continue;
                 }
 
                 $multi->handlesActivity[$id][] = null;
@@ -335,13 +358,14 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
                     || ('C' === $waitFor[0]
                         && 'OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0' === curl_error($ch)
                         && -1.0 === curl_getinfo($ch, \CURLINFO_CONTENT_LENGTH_DOWNLOAD)
-                        && \in_array('close', array_map('strtolower', $responses[$id]->headers['connection'] ?? []), true)
+                        && \in_array('close', \array_map('strtolower', $responses[$id]->headers['connection'] ?? []), true)
                     )
                     ? null
                     : new TransportException(ucfirst(curl_error($ch) ?: curl_strerror($result)).\sprintf(' for "%s".', curl_getinfo($ch, \CURLINFO_EFFECTIVE_URL)));
             }
         } finally {
             $multi->performing = false;
+            self::removeHandles($multi);
         }
     }
 
@@ -387,20 +411,25 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
      */
     private static function parseHeaderLine($ch, string $data, array &$info, array &$headers, ?array $options, CurlClientState $multi, int $id, ?string &$location, ?callable $resolveRedirect, ?LoggerInterface $logger): int
     {
-        if (!str_ends_with($data, "\r\n")) {
+        if (!str_ends_with($data, "\n")) {
             return 0;
         }
+
+        $length = \strlen($data);
+
+        // A single line feed is a valid line terminator too, see RFC 9112 section 2.2
+        $data = rtrim($data, "\r\n")."\r\n";
 
         $waitFor = @curl_getinfo($ch, \CURLINFO_PRIVATE) ?: '_0';
 
         if ('H' !== $waitFor[0]) {
-            return \strlen($data); // Ignore HTTP trailers
+            return $length; // Ignore HTTP trailers
         }
 
         $statusCode = curl_getinfo($ch, \CURLINFO_RESPONSE_CODE);
 
         if ($statusCode !== $info['http_code'] && !preg_match("#^HTTP/\d+(?:\.\d+)? {$statusCode}(?: |\r\n$)#", $data)) {
-            return \strlen($data); // Ignore headers from responses to CONNECT requests
+            return $length; // Ignore headers from responses to CONNECT requests
         }
 
         if ("\r\n" !== $data) {
@@ -408,15 +437,16 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             self::addResponseHeaders([substr($data, 0, -2)], $info, $headers);
 
             if (!str_starts_with($data, 'HTTP/')) {
-                if (0 === stripos($data, 'Location:')) {
-                    $location = trim(substr($data, 9, -2));
+                if (null === $location && 0 === stripos($data, 'Location:') && '' !== $value = trim(substr($data, 9, -2))) {
+                    // curl ignores empty Location headers
+                    $location = $value;
                 }
 
-                return \strlen($data);
+                return $length;
             }
 
             if (\function_exists('openssl_x509_read') && $certinfo = curl_getinfo($ch, \CURLINFO_CERTINFO)) {
-                $info['peer_certificate_chain'] = array_map('openssl_x509_read', array_column($certinfo, 'Cert'));
+                $info['peer_certificate_chain'] = \array_map('openssl_x509_read', array_column($certinfo, 'Cert'));
             }
 
             if (300 <= $info['http_code'] && $info['http_code'] < 400 && null !== $options) {
@@ -427,7 +457,7 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
                 }
             }
 
-            return \strlen($data);
+            return $length;
         }
 
         // End of headers: handle informational responses, redirects, etc.
@@ -436,7 +466,7 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
             $multi->handlesActivity[$id][] = new InformationalChunk($statusCode, $headers);
             $location = null;
 
-            return \strlen($data);
+            return $length;
         }
 
         $info['redirect_url'] = null;
@@ -449,7 +479,7 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
 
             try {
                 $info['redirect_url'] = $resolveRedirect($ch, $location, $noContent);
-            } catch (TransportException $e) {
+            } catch (\Throwable $e) {
                 // Exceptions must be reported through the response, they cannot escape a curl callback
                 $multi->handlesActivity[$id][] = null;
                 $multi->handlesActivity[$id][] = $e;
@@ -485,7 +515,7 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
 
         $location = null;
 
-        return \strlen($data);
+        return $length;
     }
 
     /**
@@ -523,5 +553,35 @@ final class CurlResponse implements ResponseInterface, StreamableInterface
         curl_setopt($ch, \CURLOPT_FRESH_CONNECT, true);
 
         return 0 === curl_multi_add_handle($multi->handle, $ch);
+    }
+
+    /**
+     * Removes the handles of closed responses from the multi handle.
+     *
+     * Closing a response while performing defers this until performing ends.
+     */
+    private static function removeHandles(CurlClientState $multi): void
+    {
+        $handles = $multi->handlesToRemove;
+        $multi->handlesToRemove = [];
+
+        foreach ($handles as $id => $ch) {
+            curl_multi_remove_handle($multi->handle, $ch);
+            curl_setopt_array($ch, [
+                \CURLOPT_NOPROGRESS => true,
+                \CURLOPT_PROGRESSFUNCTION => null,
+                \CURLOPT_HEADERFUNCTION => null,
+                \CURLOPT_WRITEFUNCTION => null,
+                \CURLOPT_READFUNCTION => null,
+                \CURLOPT_INFILE => null,
+            ]);
+            unset($multi->handlesActivity[$id]);
+        }
+
+        if ($handles && !$multi->openHandles) {
+            // Schedule DNS cache eviction for the next request
+            $multi->dnsCache->evictions = $multi->dnsCache->evictions ?: $multi->dnsCache->removals;
+            $multi->dnsCache->removals = $multi->dnsCache->hostnames = [];
+        }
     }
 }
