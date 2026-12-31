@@ -43,11 +43,22 @@ final class MetadataAwareNameConverter implements AdvancedNameConverterInterface
 
     public function normalize(string $propertyName, ?string $class = null, ?string $format = null, array $context = []): string
     {
-        if (null === $class) {
+        // stdClass has no metadata and its properties can have any name
+        if (null === $class || \stdClass::class === $class) {
             return $this->normalizeFallback($propertyName, $class, $format, $context);
         }
 
         if (!\array_key_exists($class, $this->normalizeCache) || !\array_key_exists($propertyName, $this->normalizeCache[$class])) {
+            // Avoid retaining arbitrarily long keys from the input: denormalizing also calls this method with the keys of the input.
+            if (256 < \strlen($propertyName)) {
+                return $this->getCacheValueForNormalization($propertyName, $class) ?? $this->normalizeFallback($propertyName, $class, $format, $context);
+            }
+
+            if (1000 < \count($this->normalizeCache[$class] ?? [])) {
+                // stop memory leak if there are many keys
+                $this->normalizeCache[$class] = \array_slice($this->normalizeCache[$class], 500, null, true);
+            }
+
             $this->normalizeCache[$class][$propertyName] = $this->getCacheValueForNormalization($propertyName, $class);
         }
 
@@ -61,8 +72,8 @@ final class MetadataAwareNameConverter implements AdvancedNameConverterInterface
         }
 
         $cacheKey = $this->getCacheKey($class, $context);
-        if (!\array_key_exists($cacheKey, $this->denormalizeCache) || !\array_key_exists($propertyName, $this->denormalizeCache[$cacheKey])) {
-            $this->denormalizeCache[$cacheKey][$propertyName] = $this->getCacheValueForDenormalization($propertyName, $class, $context);
+        if (!isset($this->denormalizeCache[$cacheKey][$propertyName]) && null !== $name = $this->getCacheValueForDenormalization($propertyName, $class, $context)) {
+            $this->denormalizeCache[$cacheKey][$propertyName] = $name;
         }
 
         return $this->denormalizeCache[$cacheKey][$propertyName] ?? $this->denormalizeFallback($propertyName, $class, $format, $context);
@@ -151,10 +162,7 @@ final class MetadataAwareNameConverter implements AdvancedNameConverterInterface
 
     private function getCacheKey(string $class, array $context): string
     {
-        if ($context['cache_key'] ?? false) {
-            return $class.'-'.$context['cache_key'];
-        }
-
-        return $class.hash('xxh128', serialize($context[AbstractNormalizer::GROUPS] ?? []));
+        // the cache_key of the context isn't used since it changes with each nesting path
+        return isset($context[AbstractNormalizer::GROUPS]) ? $class.serialize($context[AbstractNormalizer::GROUPS]) : $class;
     }
 }

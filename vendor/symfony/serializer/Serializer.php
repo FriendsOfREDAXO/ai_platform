@@ -167,7 +167,14 @@ class Serializer implements SerializerInterface, NormalizerInterface, Denormaliz
 
             $normalized = [];
             foreach ($data as $key => $val) {
-                $normalized[$key] = $this->normalize($val, $format, $context);
+                $val = $this->normalize($val, $format, $context);
+
+                // "yield from" can restart the numbering of the items
+                if (!\is_array($data) && \is_int($key) && \array_key_exists($key, $normalized) && array_is_list($normalized)) {
+                    $normalized[] = $val;
+                } else {
+                    $normalized[$key] = $val;
+                }
             }
 
             return $normalized;
@@ -213,9 +220,10 @@ class Serializer implements SerializerInterface, NormalizerInterface, Denormaliz
             throw new NotNormalizableValueException(\sprintf('Could not denormalize object of type "%s", no supporting normalizer found.', $type));
         }
 
-        if ((isset($context[DenormalizerInterface::COLLECT_DENORMALIZATION_ERRORS]) || isset($this->defaultContext[DenormalizerInterface::COLLECT_DENORMALIZATION_ERRORS])) && !isset($context['not_normalizable_value_exceptions'])) {
+        if (($context[DenormalizerInterface::COLLECT_DENORMALIZATION_ERRORS] ?? $this->defaultContext[DenormalizerInterface::COLLECT_DENORMALIZATION_ERRORS] ?? false) && !isset($context['not_normalizable_value_exceptions'])) {
             unset($context[DenormalizerInterface::COLLECT_DENORMALIZATION_ERRORS]);
             $context['not_normalizable_value_exceptions'] = [];
+            $context['_max_collected_denormalization_errors'] ??= 50;
             $errors = &$context['not_normalizable_value_exceptions'];
             $denormalized = $normalizer->denormalize($data, $type, $format, $context);
 
@@ -343,7 +351,7 @@ class Serializer implements SerializerInterface, NormalizerInterface, Denormaliz
 
                 foreach ($supportedTypes as $supportedType => $isCacheable) {
                     if (\in_array($supportedType, ['*', 'object'], true)
-                        || $class !== $supportedType && ('object' !== $genericType || !is_subclass_of($class, $supportedType))
+                        || $class !== $supportedType && ('object' !== $genericType || !is_a($class, $supportedType, true))
                         && !($doesClassRepresentCollection && str_ends_with($supportedType, '[]') && is_subclass_of(strstr($class, '[]', true), strstr($supportedType, '[]', true)))
                     ) {
                         continue;

@@ -21,10 +21,11 @@ use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 use PHPStan\PhpDocParser\ParserConfig;
+use Symfony\Component\TypeInfo\Exception\ExceptionInterface;
 use Symfony\Component\TypeInfo\Exception\LogicException;
 use Symfony\Component\TypeInfo\Exception\RuntimeException;
-use Symfony\Component\TypeInfo\Exception\UnsupportedException;
 use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\Type\CollectionType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\TypeInfo\TypeResolver\StringTypeResolver;
 
@@ -56,6 +57,11 @@ final class TypeContextFactory
      * @var array<class-string, true>
      */
     private array $collectingTypeAliases = [];
+
+    /**
+     * @var array<class-string, array<string, true>>
+     */
+    private array $unresolvableTypeAliases = [];
 
     private ?Lexer $phpstanLexer = null;
     private ?PhpDocParser $phpstanParser = null;
@@ -89,6 +95,26 @@ final class TypeContextFactory
 
         if (null === $declaringClassReflection) {
             return null;
+        }
+
+        // a trait member is read in the scope of the trait, but "self" and "parent" refer to the class using the trait
+        if ($traitReflection = $this->getDeclaringTrait($reflection, $declaringClassReflection)) {
+            $typeContext = $this->createFromClassName($declaringClassReflection->getName(), $traitReflection->getName());
+
+            $templates = match (true) {
+                $reflection instanceof \ReflectionFunctionAbstract => $this->collectTemplates($reflection, $typeContext),
+                $reflection instanceof \ReflectionParameter => $this->collectTemplates($reflection->getDeclaringFunction(), $typeContext),
+                default => [],
+            };
+
+            return new TypeContext(
+                $typeContext->calledClassName,
+                $declaringClassReflection->getName(),
+                $typeContext->namespace,
+                $typeContext->uses,
+                $templates + $typeContext->templates,
+                $typeContext->typeAliases,
+            );
         }
 
         $typeContext = $this->createIntermediateTypeContext($declaringClassReflection->getName(), $declaringClassReflection);
@@ -156,6 +182,37 @@ final class TypeContextFactory
     }
 
     /**
+     * Finds the trait where a property, a method or a parameter is written, since reflection gives the class using the trait as their declaring class.
+     */
+    private function getDeclaringTrait(\Reflector $reflection, \ReflectionClass $classReflection): ?\ReflectionClass
+    {
+        if ($reflection instanceof \ReflectionParameter) {
+            $reflection = $reflection->getDeclaringFunction();
+        }
+
+        if (!$reflection instanceof \ReflectionProperty && !$reflection instanceof \ReflectionFunctionAbstract) {
+            return null;
+        }
+
+        foreach ($classReflection->getTraits() as $traitReflection) {
+            if ($declaringTraitReflection = $this->getDeclaringTrait($reflection, $traitReflection)) {
+                return $declaringTraitReflection;
+            }
+
+            if ($reflection instanceof \ReflectionProperty) {
+                // a class can declare a property of its traits again, with another doc comment
+                if ($traitReflection->hasProperty($reflection->name) && $traitReflection->getProperty($reflection->name)->getDocComment() === $reflection->getDocComment()) {
+                    return $traitReflection;
+                }
+            } elseif ($traitReflection->getFileName() === $reflection->getFileName() && $traitReflection->getStartLine() <= $reflection->getStartLine() && $reflection->getEndLine() <= $traitReflection->getEndLine()) {
+                return $traitReflection;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return array<string, string>
      */
     private function collectUses(\ReflectionClass $reflection): array
@@ -165,46 +222,18 @@ final class TypeContextFactory
             return [];
         }
 
-        if (false === $lines = @file($fileName, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES)) {
+        if (false === $lines = @file($fileName)) {
             throw new RuntimeException(\sprintf('Unable to read file "%s".', $fileName));
         }
 
+        // imports come before the class, and comments can be written anywhere around them
+        $code = preg_replace('~/\*.*?\*/|(?://|#(?!\[))\N*+~s', '', implode('', \array_slice($lines, 0, $reflection->getStartLine())));
+        preg_match_all('/^use\s++(?!(?:function|const)\s)([^;(]++);/m', $code, $matches);
+
         $uses = [];
-        $inUseSection = false;
-        $inGroupedUse = false;
-        $groupPrefix = '';
-
-        foreach ($lines as $line) {
-            $trimmed = trim($line, " \t");
-
-            if ($inGroupedUse) {
-                $this->parseGroupedUseMembers($trimmed, $groupPrefix, $uses);
-
-                if (str_contains($trimmed, '}')) {
-                    $inGroupedUse = false;
-                }
-
-                continue;
-            }
-
-            if (str_starts_with($line, 'use ')) {
-                $inUseSection = true;
-                $body = substr($trimmed, 4);
-
-                if (str_contains($body, '{')) {
-                    $groupPrefix = substr($body, 0, strpos($body, '{'));
-                    $inGroupedUse = !str_contains($body, '}');
-                    $segment = trim(substr($body, strpos($body, '{')), " \t\r\n{};");
-                    $this->parseGroupedUseMembers($segment, $groupPrefix, $uses);
-                } else {
-                    $use = preg_split('/\s+as\s+/', rtrim($body, ';'), 2);
-                    $fqcn = ltrim($use[0], '\\');
-                    $alias = $use[1] ?? (false !== ($p = strrpos($fqcn, '\\')) ? substr($fqcn, 1 + $p) : $fqcn);
-                    $uses[$alias] = $fqcn;
-                }
-            } elseif ($inUseSection) {
-                break;
-            }
+        foreach ($matches[1] as $import) {
+            [$prefix, $members] = str_contains($import, '{') ? explode('{', $import, 2) : ['', $import];
+            $this->parseGroupedUseMembers($members, trim($prefix), $uses);
         }
 
         $traitUses = [];
@@ -212,7 +241,7 @@ final class TypeContextFactory
             $traitUses[] = $this->collectUses($traitReflection);
         }
 
-        return array_merge($uses, ...$traitUses);
+        return $uses + array_merge(...$traitUses);
     }
 
     /**
@@ -258,7 +287,7 @@ final class TypeContextFactory
                 if (null !== $typeString) {
                     $type = $this->stringTypeResolver->resolve($typeString, $typeContext);
                 }
-            } catch (UnsupportedException) {
+            } catch (ExceptionInterface) {
             }
 
             $templates[$tag->value->name] = $type;
@@ -276,7 +305,13 @@ final class TypeContextFactory
             return [];
         }
 
-        $extraAliases = array_map($this->stringTypeResolver->resolve(...), $this->extraTypeAliases);
+        $extraAliases = [];
+        foreach ($this->extraTypeAliases as $alias => $type) {
+            try {
+                $extraAliases[$alias] = $this->stringTypeResolver->resolve($type);
+            } catch (ExceptionInterface) {
+            }
+        }
 
         if (!$rawDocNode = $reflection->getDocComment()) {
             return $extraAliases;
@@ -291,25 +326,36 @@ final class TypeContextFactory
             }
 
             $importedFromType = $this->stringTypeResolver->resolve((string) $tag->value->importedFrom, $typeContext);
+            if ($importedFromType instanceof CollectionType) {
+                $importedFromType = $importedFromType->getWrappedType();
+            }
             if (!$importedFromType instanceof ObjectType) {
                 throw new LogicException(\sprintf('Type alias "%s" is not imported from a valid class name.', $tag->value->importedAlias));
             }
 
-            if (isset($this->collectingTypeAliases[$importedFromType->getClassName()])) {
-                throw new LogicException(\sprintf('Cannot import "%s" type alias from "%s" as it is recursive.', $tag->value->importedAlias, $importedFromType->getClassName()));
+            $importedFromClassName = (self::$reflectionClassCache[$importedFromType->getClassName()] ??= new \ReflectionClass($importedFromType->getClassName()))->getName();
+
+            if (isset($this->collectingTypeAliases[$importedFromClassName])) {
+                throw new LogicException(\sprintf('Cannot import "%s" type alias from "%s" as it is recursive.', $tag->value->importedAlias, $importedFromClassName));
             }
 
             $this->collectingTypeAliases[$typeContext->declaringClassName] = true;
 
             try {
-                $importedFromContext = $this->createFromClassName($importedFromType->getClassName());
+                $importedFromContext = $this->createFromClassName($importedFromClassName);
             } finally {
                 unset($this->collectingTypeAliases[$typeContext->declaringClassName]);
             }
 
             $typeAlias = $importedFromContext->typeAliases[$tag->value->importedAlias] ?? null;
             if (!$typeAlias) {
-                throw new LogicException(\sprintf('Cannot find any "%s" type alias in "%s".', $tag->value->importedAlias, $importedFromType->getClassName()));
+                if (isset($this->unresolvableTypeAliases[$importedFromContext->declaringClassName][$tag->value->importedAlias])) {
+                    $this->unresolvableTypeAliases[$typeContext->declaringClassName][$tag->value->importedAs ?? $tag->value->importedAlias] = true;
+
+                    continue;
+                }
+
+                throw new LogicException(\sprintf('Cannot find any "%s" type alias in "%s".', $tag->value->importedAlias, $importedFromClassName));
             }
 
             $resolvedAliases[$tag->value->importedAs ?? $tag->value->importedAlias] = $typeAlias;
@@ -348,23 +394,24 @@ final class TypeContextFactory
         );
 
         $succeeded = false;
-        $lastFailure = null;
-        $lastFailingAlias = null;
 
         foreach ($toResolve as $alias => $type) {
             try {
                 $resolved[$alias] = $this->stringTypeResolver->resolve($type, $typeContext);
                 unset($toResolve[$alias]);
                 $succeeded = true;
-            } catch (UnsupportedException $lastFailure) {
-                $lastFailingAlias = $alias;
+            } catch (ExceptionInterface) {
             }
         }
 
         // nothing has succeeded, the result won't be different from the
-        // previous one, we can stop here.
+        // previous one, so the remaining aliases are left out.
         if (!$succeeded) {
-            throw new LogicException(\sprintf('Cannot resolve "%s" type alias.', $lastFailingAlias), 0, $lastFailure);
+            foreach (array_keys($toResolve) as $alias) {
+                $this->unresolvableTypeAliases[$typeContext->declaringClassName][$alias] = true;
+            }
+
+            return $resolved;
         }
 
         if ($toResolve) {

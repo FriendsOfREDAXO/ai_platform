@@ -24,7 +24,12 @@ use Symfony\Component\PropertyInfo\Type as LegacyType;
 use Symfony\Component\PropertyInfo\Util\PhpDocTypeHelper;
 use Symfony\Component\TypeInfo\Exception\LogicException;
 use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\Type\CollectionType;
+use Symfony\Component\TypeInfo\Type\GenericType;
+use Symfony\Component\TypeInfo\Type\NullableType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
+use Symfony\Component\TypeInfo\Type\UnionType;
+use Symfony\Component\TypeInfo\TypeContext\TypeContext;
 use Symfony\Component\TypeInfo\TypeContext\TypeContextFactory;
 
 /**
@@ -134,33 +139,12 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
             self::MUTATOR => 'param',
         };
 
-        $parentClass = null;
         $types = [];
         /** @var DocBlock\Tags\Var_|DocBlock\Tags\Return_|DocBlock\Tags\Param $tag */
         foreach ($docBlock->getTagsByName($tag) as $tag) {
             if ($tag && !$tag instanceof InvalidTag && null !== $tag->getType()) {
                 foreach ($this->phpDocTypeHelper->getTypes($tag->getType()) as $type) {
-                    switch ($type->getClassName()) {
-                        case 'self':
-                            $resolvedClass = $declaringClass ?? $class;
-                            break;
-
-                        case 'static':
-                            $resolvedClass = $class;
-                            break;
-
-                        case 'parent':
-                            if (false !== $resolvedClass = $parentClass ??= get_parent_class($declaringClass ?? $class)) {
-                                break;
-                            }
-                            // no break
-
-                        default:
-                            $types[] = $type;
-                            continue 2;
-                    }
-
-                    $types[] = new LegacyType(LegacyType::BUILTIN_TYPE_OBJECT, $type->isNullable(), $resolvedClass, $type->isCollection(), $type->getCollectionKeyTypes(), $type->getCollectionValueTypes());
+                    $types[] = $this->resolveLegacyClassKeywords($type, $class, $declaringClass);
                 }
             }
         }
@@ -183,9 +167,7 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
     {
         trigger_deprecation('symfony/property-info', '7.3', 'The "%s()" method is deprecated, use "%s::getTypeFromConstructor()" instead.', __METHOD__, self::class);
 
-        $docBlock = $this->getDocBlockFromConstructor($class, $property);
-
-        if (!$docBlock) {
+        if (![$docBlock, $declaringClass] = $this->getDocBlockFromConstructor($class, $property)) {
             return null;
         }
 
@@ -193,7 +175,7 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         /** @var DocBlock\Tags\Var_|DocBlock\Tags\Return_|DocBlock\Tags\Param $tag */
         foreach ($docBlock->getTagsByName('param') as $tag) {
             if ($tag && null !== $tag->getType()) {
-                $types[] = $this->phpDocTypeHelper->getTypes($tag->getType());
+                $types[] = \array_map(fn (LegacyType $type) => $this->resolveLegacyClassKeywords($type, $class, $declaringClass), $this->phpDocTypeHelper->getTypes($tag->getType()));
             }
         }
 
@@ -222,21 +204,11 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
 
     public function getTypeFromConstructor(string $class, string $property): ?Type
     {
-        if (!$docBlock = $this->getDocBlockFromConstructor($class, $property)) {
+        if (![$docBlock, $declaringClass] = $this->getDocBlockFromConstructor($class, $property)) {
             return null;
         }
 
-        $types = [];
-        /** @var DocBlock\Tags\Var_|DocBlock\Tags\Return_|DocBlock\Tags\Param $tag */
-        foreach ($docBlock->getTagsByName('param') as $tag) {
-            if ($tag instanceof InvalidTag || !$tagType = $tag->getType()) {
-                continue;
-            }
-
-            $types[] = $this->phpDocTypeHelper->getType($tagType);
-        }
-
-        return $types[0] ?? null;
+        return $this->getTypeFromDocBlock($docBlock, self::MUTATOR, $class, $declaringClass, null);
     }
 
     public function getDocBlock(string $class, string $property): ?DocBlock
@@ -244,7 +216,10 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         return $this->findDocBlock($class, $property)[0];
     }
 
-    private function getDocBlockFromConstructor(string $class, string $property): ?DocBlock
+    /**
+     * @return array{DocBlock, string}|null
+     */
+    private function getDocBlockFromConstructor(string $class, string $property): ?array
     {
         try {
             $reflectionClass = new \ReflectionClass($class);
@@ -256,9 +231,9 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         }
 
         try {
-            $docBlock = $this->docBlockFactory->create($reflectionConstructor, $this->contextFactory->createFromReflector($reflectionConstructor));
+            $docBlock = $this->docBlockFactory->create($reflectionConstructor, $this->createFromReflector($this->getDeclaringTrait($reflectionConstructor) ?? $reflectionConstructor->getDeclaringClass()));
 
-            return $this->filterDocBlockParams($docBlock, $property);
+            return [$this->filterDocBlockParams($docBlock, $property), $reflectionConstructor->class];
         } catch (\InvalidArgumentException) {
             return null;
         }
@@ -283,6 +258,11 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
             return $this->docBlocks[$propertyHash];
         }
 
+        if (1000 < \count($this->docBlocks)) {
+            // stop memory leak if there are many keys
+            $this->docBlocks = \array_slice($this->docBlocks, 500, null, true);
+        }
+
         try {
             $reflectionProperty = new \ReflectionProperty($class, $property);
         } catch (\ReflectionException) {
@@ -291,8 +271,8 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
 
         $ucFirstProperty = ucfirst($property);
 
-        if ($reflectionProperty?->isPromoted() && $docBlock = $this->getDocBlockFromConstructor($reflectionProperty->class, $property)) {
-            $data = [$docBlock, self::MUTATOR, null, $reflectionProperty->class];
+        if ($reflectionProperty?->isPromoted() && [$docBlock, $declaringClass] = $this->getDocBlockFromConstructor($reflectionProperty->class, $property)) {
+            $data = [$docBlock, self::MUTATOR, null, $declaringClass];
         } elseif ([$docBlock, $declaringClass] = $this->getDocBlockFromProperty($class, $property)) {
             $data = [$docBlock, self::PROPERTY, null, $declaringClass];
         } else {
@@ -321,7 +301,8 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         $reflector = $reflectionProperty->getDeclaringClass();
 
         foreach ($reflector->getTraits() as $trait) {
-            if ($trait->hasProperty($property)) {
+            // a class can declare a property of its traits again, with another doc comment
+            if ($trait->hasProperty($property) && $trait->getProperty($property)->getDocComment() === $reflectionProperty->getDocComment()) {
                 return $this->getDocBlockFromProperty($trait->getName(), $property, $reflector->isTrait() ? $originalClass : $reflector->getName());
             }
         }
@@ -347,9 +328,8 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
     /**
      * @return array{DocBlock, int, ?string, string}|null
      */
-    private function getDocBlockFromMethod(string $class, string $ucFirstProperty, int $type, ?string $originalClass = null): ?array
+    private function getDocBlockFromMethod(string $class, string $ucFirstProperty, int $type): ?array
     {
-        $originalClass ??= $class;
         $prefixes = self::ACCESSOR === $type ? $this->accessorPrefixes : $this->mutatorPrefixes;
         $prefix = null;
         $method = null;
@@ -388,27 +368,29 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
             return null;
         }
 
-        $reflector = $method->getDeclaringClass();
+        $declaringClass = $method->class;
 
-        foreach ($reflector->getTraits() as $trait) {
-            if ($trait->hasMethod($methodName)) {
-                return $this->getDocBlockFromMethod($trait->getName(), $ucFirstProperty, $type, $reflector->isTrait() ? $originalClass : $reflector->getName());
+        // a method that implements an abstract trait method uses the docblock of the trait when its own docblock has no tag for the type, for example when PHP gives it the docblock of a "use" statement
+        if (!str_contains((string) $method->getDocComment(), self::ACCESSOR === $type ? '@return' : '@param')) {
+            foreach ($method->getDeclaringClass()->getTraits() as $trait) {
+                if ($trait->hasMethod($method->name) && $trait->getMethod($method->name)->isAbstract()) {
+                    $method = $trait->getMethod($method->name);
+                    break;
+                }
             }
         }
 
-        $context = $this->createFromReflector($reflector);
+        $context = $this->createFromReflector($this->getDeclaringTrait($method) ?? $method->getDeclaringClass());
         $prefix = self::ACCESSOR === $type ? null : $prefix;
 
         try {
-            $declaringClass = $reflector->isTrait() ? $originalClass : $reflector->getName();
-
             return [$this->docBlockFactory->create($method, $context), $type, $prefix, $declaringClass];
         } catch (\InvalidArgumentException) {
             return null;
         } catch (\RuntimeException) {
             // Workaround for phpdocumentor/reflection-docblock < 6 not supporting ?Type<...> syntax
             if (($rawDoc = $method->getDocComment()) && $docBlock = $this->getNullableGenericDocBlock($rawDoc, $context)) {
-                return [$docBlock, $type, $prefix, $declaringClass ?? ($reflector->isTrait() ? $originalClass : $reflector->getName())];
+                return [$docBlock, $type, $prefix, $declaringClass];
             }
 
             return null;
@@ -440,6 +422,24 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
     }
 
     /**
+     * Finds the trait where a method is written, since reflection gives the class using the trait as its declaring class.
+     */
+    private function getDeclaringTrait(\ReflectionMethod $method, ?\ReflectionClass $class = null): ?\ReflectionClass
+    {
+        foreach (($class ?? $method->getDeclaringClass())->getTraits() as $trait) {
+            if ($declaringTrait = $this->getDeclaringTrait($method, $trait)) {
+                return $declaringTrait;
+            }
+
+            if ($trait->getFileName() === $method->getFileName() && $trait->getStartLine() <= $method->getStartLine() && $method->getEndLine() <= $trait->getEndLine()) {
+                return $trait;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{DocBlock, string}|null
      */
     private function getPromotedPropertyDocBlockData(string $class, string $property): ?array
@@ -448,6 +448,11 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
 
         if (isset($this->promotedPropertyDocBlocks[$propertyHash])) {
             return false === $this->promotedPropertyDocBlocks[$propertyHash] ? null : $this->promotedPropertyDocBlocks[$propertyHash];
+        }
+
+        if (1000 < \count($this->promotedPropertyDocBlocks)) {
+            // stop memory leak if there are many keys
+            $this->promotedPropertyDocBlocks = \array_slice($this->promotedPropertyDocBlocks, 500, null, true);
         }
 
         try {
@@ -467,6 +472,58 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         return $this->promotedPropertyDocBlocks[$propertyHash] = $data;
     }
 
+    private function resolveClassKeywords(Type $type, TypeContext $typeContext): Type
+    {
+        if ($type instanceof NullableType || $type instanceof CollectionType) {
+            $wrappedType = $this->resolveClassKeywords($type->getWrappedType(), $typeContext);
+
+            if ($wrappedType === $type->getWrappedType()) {
+                return $type;
+            }
+
+            return $type instanceof NullableType ? Type::nullable($wrappedType) : new CollectionType($wrappedType, $type->isList());
+        }
+
+        if ($type instanceof GenericType) {
+            $wrappedType = $this->resolveClassKeywords($type->getWrappedType(), $typeContext);
+            $variableTypes = \array_map(fn (Type $variableType): Type => $this->resolveClassKeywords($variableType, $typeContext), $type->getVariableTypes());
+
+            if ($wrappedType === $type->getWrappedType() && $variableTypes === $type->getVariableTypes()) {
+                return $type;
+            }
+
+            return new GenericType($wrappedType, ...$variableTypes);
+        }
+
+        if ($type instanceof UnionType) {
+            $types = \array_map(fn (Type $unionType): Type => $this->resolveClassKeywords($unionType, $typeContext), $type->getTypes());
+
+            if ($types === $type->getTypes()) {
+                return $type;
+            }
+
+            $types = array_values(array_unique($types));
+
+            return 1 === \count($types) ? $types[0] : Type::union(...$types);
+        }
+
+        if (!$type instanceof ObjectType) {
+            return $type;
+        }
+
+        try {
+            return match ($type->getClassName()) {
+                'self' => Type::object($typeContext->getDeclaringClass()),
+                'static', '$this' => Type::object($typeContext->getCalledClass()),
+                'parent' => Type::object($typeContext->getParentClass()),
+                default => $type,
+            };
+        } catch (LogicException) {
+            // if there is no parent for the current class, we keep the "parent" raw string
+            return $type;
+        }
+    }
+
     private function getTypeFromDocBlock(DocBlock $docBlock, int $source, string $class, ?string $declaringClass, ?string $prefix): ?Type
     {
         $tag = match ($source) {
@@ -484,29 +541,13 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
                 continue;
             }
 
-            $type = $this->phpDocTypeHelper->getType($tagType);
-
-            if (!$type instanceof ObjectType) {
-                $types[] = $type;
-
-                continue;
+            try {
+                $type = $this->phpDocTypeHelper->getType($tagType);
+            } catch (\InvalidArgumentException) {
+                $type = null;
             }
 
-            $normalizedClassName = match ($type->getClassName()) {
-                'self' => $typeContext->getDeclaringClass(),
-                'static' => $typeContext->getCalledClass(),
-                default => $type->getClassName(),
-            };
-
-            if ('parent' === $normalizedClassName) {
-                try {
-                    $normalizedClassName = $typeContext->getParentClass();
-                } catch (LogicException) {
-                    // if there is no parent for the current class, we keep the "parent" raw string
-                }
-            }
-
-            $types[] = $type->isNullable() ? Type::nullable(Type::object($normalizedClassName)) : Type::object($normalizedClassName);
+            $types[] = $type ? $this->resolveClassKeywords($type, $typeContext) : null;
         }
 
         if (!$type = $types[0] ?? null) {
@@ -543,5 +584,23 @@ class PhpDocExtractor implements PropertyDescriptionExtractorInterface, Property
         }
 
         return null;
+    }
+
+    private function resolveLegacyClassKeywords(LegacyType $type, string $class, ?string $declaringClass): LegacyType
+    {
+        $resolvedClass = match ($type->getClassName()) {
+            'self' => $declaringClass ?? $class,
+            'static', '$this' => $class,
+            'parent' => get_parent_class($declaringClass ?? $class) ?: 'parent',
+            default => $type->getClassName(),
+        };
+
+        if (!$type->isCollection() && $resolvedClass === $type->getClassName()) {
+            return $type;
+        }
+
+        $resolve = fn (LegacyType $type) => $this->resolveLegacyClassKeywords($type, $class, $declaringClass);
+
+        return new LegacyType($type->getBuiltinType(), $type->isNullable(), $resolvedClass, $type->isCollection(), \array_map($resolve, $type->getCollectionKeyTypes()), \array_map($resolve, $type->getCollectionValueTypes()));
     }
 }

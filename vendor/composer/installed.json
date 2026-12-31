@@ -2,21 +2,21 @@
     "packages": [
         {
             "name": "doctrine/deprecations",
-            "version": "1.1.6",
-            "version_normalized": "1.1.6.0",
+            "version": "1.2.0",
+            "version_normalized": "1.2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/deprecations.git",
-                "reference": "d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca"
+                "reference": "d2e16653a734c8784c1851ad68b02f997b53ca82"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/deprecations/zipball/d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca",
-                "reference": "d4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca",
+                "url": "https://api.github.com/repos/doctrine/deprecations/zipball/d2e16653a734c8784c1851ad68b02f997b53ca82",
+                "reference": "d2e16653a734c8784c1851ad68b02f997b53ca82",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.1 || ^8.0"
+                "php": "^7.4 || ^8.0"
             },
             "conflict": {
                 "phpunit/phpunit": "<=7.5 || >=14"
@@ -31,7 +31,7 @@
             "suggest": {
                 "psr/log": "Allows logging deprecations via PSR-3 logger implementation"
             },
-            "time": "2026-02-07T07:09:04+00:00",
+            "time": "2026-11-11T10:04:49+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -47,38 +47,38 @@
             "homepage": "https://www.doctrine-project.org/",
             "support": {
                 "issues": "https://github.com/doctrine/deprecations/issues",
-                "source": "https://github.com/doctrine/deprecations/tree/1.1.6"
+                "source": "https://github.com/doctrine/deprecations/tree/1.2.0"
             },
             "install-path": "../doctrine/deprecations"
         },
         {
             "name": "oskarstark/enum-helper",
-            "version": "1.8.4",
-            "version_normalized": "1.8.4.0",
+            "version": "1.9.0",
+            "version_normalized": "1.9.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/OskarStark/enum-helper.git",
-                "reference": "14e185f1cc259d7cd3f61eea17f9b174a886a6da"
+                "reference": "96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/OskarStark/enum-helper/zipball/14e185f1cc259d7cd3f61eea17f9b174a886a6da",
-                "reference": "14e185f1cc259d7cd3f61eea17f9b174a886a6da",
+                "url": "https://api.github.com/repos/OskarStark/enum-helper/zipball/96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb",
+                "reference": "96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1"
+                "php": ">=8.2"
             },
             "conflict": {
                 "phpunit/phpunit": "<10"
             },
             "require-dev": {
-                "ergebnis/php-cs-fixer-config": "^6.58",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^10.5",
-                "rector/rector": "^2.3"
+                "ergebnis/php-cs-fixer-config": "^6.69",
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^11.5 || ^12.5",
+                "rector/rector": "^2.9"
             },
-            "time": "2026-02-05T08:59:09+00:00",
+            "time": "2026-12-11T10:47:26+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -102,7 +102,7 @@
             ],
             "support": {
                 "issues": "https://github.com/OskarStark/enum-helper/issues",
-                "source": "https://github.com/OskarStark/enum-helper/tree/1.8.4"
+                "source": "https://github.com/OskarStark/enum-helper/tree/1.9.0"
             },
             "install-path": "../oskarstark/enum-helper"
         },
@@ -237,17 +237,17 @@
         },
         {
             "name": "phpdocumentor/type-resolver",
-            "version": "2.1.0",
-            "version_normalized": "2.1.0.0",
+            "version": "2.1.1",
+            "version_normalized": "2.1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/TypeResolver.git",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769"
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/dbe2133bb23e2e33a6834f4ed417f24a1b167769",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
                 "shasum": ""
             },
             "require": {
@@ -265,7 +265,7 @@
                 "phpunit/phpunit": "^9.5",
                 "psalm/phar": "^4"
             },
-            "time": "2026-09-27T19:32:54+00:00",
+            "time": "2026-12-26T11:57:00+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -292,23 +292,23 @@
             "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
             "support": {
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
-                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.1"
             },
             "install-path": "../phpdocumentor/type-resolver"
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.3.6",
-            "version_normalized": "2.3.6.0",
+            "version": "2.6.1",
+            "version_normalized": "2.6.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "1427af4647235b4a73b13940b1f1258d3584f36e"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1427af4647235b4a73b13940b1f1258d3584f36e",
-                "reference": "1427af4647235b4a73b13940b1f1258d3584f36e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -325,7 +325,7 @@
                 "phpunit/phpunit": "^9.6",
                 "symfony/process": "^5.2"
             },
-            "time": "2026-09-27T20:07:45+00:00",
+            "time": "2026-12-03T16:54:54+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -342,7 +342,7 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.3.6"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
             "install-path": "../phpstan/phpdoc-parser"
         },
@@ -561,17 +561,17 @@
         },
         {
             "name": "symfony/ai-agent",
-            "version": "v0.14.1",
-            "version_normalized": "0.14.1.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-agent.git",
-                "reference": "db62132492d85dfd0a7c90ec098c7e810b8f01bc"
+                "reference": "c47e2dc323c93b3db6b4bc7b8e71b9092706fde4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-agent/zipball/db62132492d85dfd0a7c90ec098c7e810b8f01bc",
-                "reference": "db62132492d85dfd0a7c90ec098c7e810b8f01bc",
+                "url": "https://api.github.com/repos/symfony/ai-agent/zipball/c47e2dc323c93b3db6b4bc7b8e71b9092706fde4",
+                "reference": "c47e2dc323c93b3db6b4bc7b8e71b9092706fde4",
                 "shasum": ""
             },
             "require": {
@@ -580,7 +580,7 @@
                 "phpdocumentor/reflection-docblock": "^5.4|^6.0",
                 "phpstan/phpdoc-parser": "^2.1",
                 "psr/log": "^3.0",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/clock": "^7.3|^8.0",
                 "symfony/http-client": "^7.3|^8.0",
                 "symfony/polyfill-php85": "^1.33",
@@ -597,14 +597,14 @@
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53",
-                "symfony/ai-store": "^0.14",
+                "symfony/ai-store": "^0.15",
                 "symfony/event-dispatcher": "^7.3|^8.0",
                 "symfony/stopwatch": "^7.3|^8.0",
                 "symfony/translation": "^7.3|^8.0",
                 "symfony/translation-contracts": "^3.6",
                 "symfony/validator": "^7.3|^8.0"
             },
-            "time": "2026-09-26T01:02:23+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -643,7 +643,7 @@
                 "llm"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-agent/tree/v0.14.1"
+                "source": "https://github.com/symfony/ai-agent/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -667,22 +667,22 @@
         },
         {
             "name": "symfony/ai-anthropic-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-anthropic-platform.git",
-                "reference": "aa5e635b8fb2d9177cffaac424e1a76d87035b5c"
+                "reference": "354ee607be22a87c292f6e7c18a24b2182be5b84"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-anthropic-platform/zipball/aa5e635b8fb2d9177cffaac424e1a76d87035b5c",
-                "reference": "aa5e635b8fb2d9177cffaac424e1a76d87035b5c",
+                "url": "https://api.github.com/repos/symfony/ai-anthropic-platform/zipball/354ee607be22a87c292f6e7c18a24b2182be5b84",
+                "reference": "354ee607be22a87c292f6e7c18a24b2182be5b84",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -691,7 +691,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -732,7 +732,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-anthropic-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-anthropic-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -756,23 +756,23 @@
         },
         {
             "name": "symfony/ai-cerebras-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-cerebras-platform.git",
-                "reference": "d9af723429ba3aed70b60c67bc0289c13dada8a1"
+                "reference": "d6b9828792a953c5599e3ebc8ea4ea4728122890"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-cerebras-platform/zipball/d9af723429ba3aed70b60c67bc0289c13dada8a1",
-                "reference": "d9af723429ba3aed70b60c67bc0289c13dada8a1",
+                "url": "https://api.github.com/repos/symfony/ai-cerebras-platform/zipball/d6b9828792a953c5599e3ebc8ea4ea4728122890",
+                "reference": "d6b9828792a953c5599e3ebc8ea4ea4728122890",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-generic-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-generic-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -781,7 +781,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -821,7 +821,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-cerebras-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-cerebras-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -845,22 +845,22 @@
         },
         {
             "name": "symfony/ai-gemini-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-gemini-platform.git",
-                "reference": "045bc9a38833123fadd5e77f3b9998ad9ec75d5c"
+                "reference": "e3a93ea9412d89f3b322fe19b1d756b90c68cd1b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-gemini-platform/zipball/045bc9a38833123fadd5e77f3b9998ad9ec75d5c",
-                "reference": "045bc9a38833123fadd5e77f3b9998ad9ec75d5c",
+                "url": "https://api.github.com/repos/symfony/ai-gemini-platform/zipball/e3a93ea9412d89f3b322fe19b1d756b90c68cd1b",
+                "reference": "e3a93ea9412d89f3b322fe19b1d756b90c68cd1b",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0",
                 "symfony/polyfill-php83": "^1.32"
             },
@@ -869,9 +869,9 @@
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53",
-                "symfony/ai-agent": "^0.14"
+                "symfony/ai-agent": "^0.15"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -912,7 +912,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-gemini-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-gemini-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -936,22 +936,22 @@
         },
         {
             "name": "symfony/ai-generic-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-generic-platform.git",
-                "reference": "00c4fb6a922aa77ef311ab45205815a3ce43f455"
+                "reference": "30bb656d5122c09c03ad1685e33a87e8a0802f37"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-generic-platform/zipball/00c4fb6a922aa77ef311ab45205815a3ce43f455",
-                "reference": "00c4fb6a922aa77ef311ab45205815a3ce43f455",
+                "url": "https://api.github.com/repos/symfony/ai-generic-platform/zipball/30bb656d5122c09c03ad1685e33a87e8a0802f37",
+                "reference": "30bb656d5122c09c03ad1685e33a87e8a0802f37",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -960,7 +960,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1000,7 +1000,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-generic-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-generic-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1024,22 +1024,22 @@
         },
         {
             "name": "symfony/ai-meta-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-meta-platform.git",
-                "reference": "c6cfaf5edeee5ce592cb7318952176af69d39b58"
+                "reference": "1a9d9a79b7f49a1526db54cb82139f2965054c27"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-meta-platform/zipball/c6cfaf5edeee5ce592cb7318952176af69d39b58",
-                "reference": "c6cfaf5edeee5ce592cb7318952176af69d39b58",
+                "url": "https://api.github.com/repos/symfony/ai-meta-platform/zipball/1a9d9a79b7f49a1526db54cb82139f2965054c27",
+                "reference": "1a9d9a79b7f49a1526db54cb82139f2965054c27",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14"
+                "symfony/ai-platform": "^0.15"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.1",
@@ -1047,7 +1047,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1088,7 +1088,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-meta-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-meta-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1112,23 +1112,23 @@
         },
         {
             "name": "symfony/ai-mistral-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-mistral-platform.git",
-                "reference": "2f01d55bebb43d3be5af8ae3141cd1063412cdcc"
+                "reference": "0b875470208ca5a1bf332685c5800ab387383171"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-mistral-platform/zipball/2f01d55bebb43d3be5af8ae3141cd1063412cdcc",
-                "reference": "2f01d55bebb43d3be5af8ae3141cd1063412cdcc",
+                "url": "https://api.github.com/repos/symfony/ai-mistral-platform/zipball/0b875470208ca5a1bf332685c5800ab387383171",
+                "reference": "0b875470208ca5a1bf332685c5800ab387383171",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-generic-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-generic-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1137,7 +1137,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1177,7 +1177,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-mistral-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-mistral-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1201,31 +1201,32 @@
         },
         {
             "name": "symfony/ai-ollama-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-ollama-platform.git",
-                "reference": "b9ce401b67cf752ba2e4f239aa59a0ac7b15ab9d"
+                "reference": "f7268446c55934fd3032e7d6b1ee565601567742"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-ollama-platform/zipball/b9ce401b67cf752ba2e4f239aa59a0ac7b15ab9d",
-                "reference": "b9ce401b67cf752ba2e4f239aa59a0ac7b15ab9d",
+                "url": "https://api.github.com/repos/symfony/ai-ollama-platform/zipball/f7268446c55934fd3032e7d6b1ee565601567742",
+                "reference": "f7268446c55934fd3032e7d6b1ee565601567742",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
-                "phpunit/phpunit": "^11.5.53"
+                "phpunit/phpunit": "^11.5.53",
+                "symfony/ai-decision-platform": "^0.15"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-23T07:49:59+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1266,7 +1267,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-ollama-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-ollama-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1290,23 +1291,23 @@
         },
         {
             "name": "symfony/ai-open-ai-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-open-ai-platform.git",
-                "reference": "58f0485dcf955c0c5c90ff0b9fc0c94e2f7ae49e"
+                "reference": "c1f8b0ffe29956cbdb574c31139c923584ad9904"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-open-ai-platform/zipball/58f0485dcf955c0c5c90ff0b9fc0c94e2f7ae49e",
-                "reference": "58f0485dcf955c0c5c90ff0b9fc0c94e2f7ae49e",
+                "url": "https://api.github.com/repos/symfony/ai-open-ai-platform/zipball/c1f8b0ffe29956cbdb574c31139c923584ad9904",
+                "reference": "c1f8b0ffe29956cbdb574c31139c923584ad9904",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-open-responses-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-open-responses-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1315,7 +1316,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1361,7 +1362,7 @@
                 "whisper"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-open-ai-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-open-ai-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1385,22 +1386,22 @@
         },
         {
             "name": "symfony/ai-open-responses-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-open-responses-platform.git",
-                "reference": "008404ea302c68cbc5c5cd38ef44133e68153302"
+                "reference": "ab82622ca8c267f3347e75f81166a2003f75c438"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-open-responses-platform/zipball/008404ea302c68cbc5c5cd38ef44133e68153302",
-                "reference": "008404ea302c68cbc5c5cd38ef44133e68153302",
+                "url": "https://api.github.com/repos/symfony/ai-open-responses-platform/zipball/ab82622ca8c267f3347e75f81166a2003f75c438",
+                "reference": "ab82622ca8c267f3347e75f81166a2003f75c438",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1409,7 +1410,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1449,7 +1450,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-open-responses-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-open-responses-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1473,23 +1474,23 @@
         },
         {
             "name": "symfony/ai-open-router-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-open-router-platform.git",
-                "reference": "eeb8b32bcdbcb0b0aadde4f2ccad8a757624868c"
+                "reference": "8576e0b64133fb6e73da4d4b9ad24c9948455ba7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-open-router-platform/zipball/eeb8b32bcdbcb0b0aadde4f2ccad8a757624868c",
-                "reference": "eeb8b32bcdbcb0b0aadde4f2ccad8a757624868c",
+                "url": "https://api.github.com/repos/symfony/ai-open-router-platform/zipball/8576e0b64133fb6e73da4d4b9ad24c9948455ba7",
+                "reference": "8576e0b64133fb6e73da4d4b9ad24c9948455ba7",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-generic-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-generic-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1499,7 +1500,7 @@
                 "phpunit/phpunit": "^11.5.53",
                 "symfony/console": "^7.4|^8.0"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1539,7 +1540,7 @@
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-open-router-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-open-router-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1563,17 +1564,17 @@
         },
         {
             "name": "symfony/ai-platform",
-            "version": "v0.14.1",
-            "version_normalized": "0.14.1.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-platform.git",
-                "reference": "b455008c751189b05556f0611a4f3690d6d8404b"
+                "reference": "fa3bcc147286c0eb87ff0b192cfd4fa5230033a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-platform/zipball/b455008c751189b05556f0611a4f3690d6d8404b",
-                "reference": "b455008c751189b05556f0611a4f3690d6d8404b",
+                "url": "https://api.github.com/repos/symfony/ai-platform/zipball/fa3bcc147286c0eb87ff0b192cfd4fa5230033a3",
+                "reference": "fa3bcc147286c0eb87ff0b192cfd4fa5230033a3",
                 "shasum": ""
             },
             "require": {
@@ -1610,7 +1611,7 @@
                 "symfony/var-dumper": "^7.3|^8.0",
                 "symfony/yaml": "^7.3|^8.0"
             },
-            "time": "2026-09-26T01:36:04+00:00",
+            "time": "2026-10-22T23:08:39+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -1681,7 +1682,7 @@
                 "voyage"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-platform/tree/v0.14.1"
+                "source": "https://github.com/symfony/ai-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1705,23 +1706,23 @@
         },
         {
             "name": "symfony/ai-replicate-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-replicate-platform.git",
-                "reference": "45b1b9fa904c420cc9a3c345adc1b2a7f32a8604"
+                "reference": "3065229982f43be5605888ffd3fdb61343f5ff3c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-replicate-platform/zipball/45b1b9fa904c420cc9a3c345adc1b2a7f32a8604",
-                "reference": "45b1b9fa904c420cc9a3c345adc1b2a7f32a8604",
+                "url": "https://api.github.com/repos/symfony/ai-replicate-platform/zipball/3065229982f43be5605888ffd3fdb61343f5ff3c",
+                "reference": "3065229982f43be5605888ffd3fdb61343f5ff3c",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-meta-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-meta-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1730,7 +1731,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1770,7 +1771,7 @@
                 "replicate"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-replicate-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-replicate-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1794,24 +1795,24 @@
         },
         {
             "name": "symfony/ai-scaleway-platform",
-            "version": "v0.14.0",
-            "version_normalized": "0.14.0.0",
+            "version": "v0.15.0",
+            "version_normalized": "0.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ai-scaleway-platform.git",
-                "reference": "55e6ff5d7eaf59a1f6fb935740613a95445adcfa"
+                "reference": "a8bf1f6ef08f27b6776f0c8ef07bdf654c1f9eab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-scaleway-platform/zipball/55e6ff5d7eaf59a1f6fb935740613a95445adcfa",
-                "reference": "55e6ff5d7eaf59a1f6fb935740613a95445adcfa",
+                "url": "https://api.github.com/repos/symfony/ai-scaleway-platform/zipball/a8bf1f6ef08f27b6776f0c8ef07bdf654c1f9eab",
+                "reference": "a8bf1f6ef08f27b6776f0c8ef07bdf654c1f9eab",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/ai-generic-platform": "^0.14",
-                "symfony/ai-open-responses-platform": "^0.14",
-                "symfony/ai-platform": "^0.14",
+                "symfony/ai-generic-platform": "^0.15",
+                "symfony/ai-open-responses-platform": "^0.15",
+                "symfony/ai-platform": "^0.15",
                 "symfony/http-client": "^7.3|^8.0"
             },
             "require-dev": {
@@ -1820,7 +1821,7 @@
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53"
             },
-            "time": "2026-09-24T22:33:15+00:00",
+            "time": "2026-10-22T23:44:24+00:00",
             "type": "symfony-ai-platform",
             "extra": {
                 "thanks": {
@@ -1860,7 +1861,7 @@
                 "scaleway"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-scaleway-platform/tree/v0.14.0"
+                "source": "https://github.com/symfony/ai-scaleway-platform/tree/v0.15.0"
             },
             "funding": [
                 {
@@ -1884,17 +1885,17 @@
         },
         {
             "name": "symfony/clock",
-            "version": "v7.4.21",
-            "version_normalized": "7.4.21.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/clock.git",
-                "reference": "07437f612dca89c1894c1db04491002b1e798f03"
+                "reference": "7affa3edee44aea22594b46ddc530b490403e6f3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/clock/zipball/07437f612dca89c1894c1db04491002b1e798f03",
-                "reference": "07437f612dca89c1894c1db04491002b1e798f03",
+                "url": "https://api.github.com/repos/symfony/clock/zipball/7affa3edee44aea22594b46ddc530b490403e6f3",
+                "reference": "7affa3edee44aea22594b46ddc530b490403e6f3",
                 "shasum": ""
             },
             "require": {
@@ -1905,7 +1906,7 @@
             "provide": {
                 "psr/clock-implementation": "1.0"
             },
-            "time": "2026-10-12T14:31:36+00:00",
+            "time": "2026-12-15T21:53:05+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1941,7 +1942,7 @@
                 "time"
             ],
             "support": {
-                "source": "https://github.com/symfony/clock/tree/v7.4.21"
+                "source": "https://github.com/symfony/clock/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -1965,23 +1966,23 @@
         },
         {
             "name": "symfony/deprecation-contracts",
-            "version": "v3.7.1",
-            "version_normalized": "3.7.1.0",
+            "version": "v3.8.1",
+            "version_normalized": "3.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/deprecation-contracts.git",
-                "reference": "f3202fa1b5097b0af062dc978b32ecf63404e31d"
+                "reference": "feb1edf4e546af3b85c5caebe8359a20db230ca3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/f3202fa1b5097b0af062dc978b32ecf63404e31d",
-                "reference": "f3202fa1b5097b0af062dc978b32ecf63404e31d",
+                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/feb1edf4e546af3b85c5caebe8359a20db230ca3",
+                "reference": "feb1edf4e546af3b85c5caebe8359a20db230ca3",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.1"
             },
-            "time": "2026-06-05T06:23:12+00:00",
+            "time": "2026-09-16T14:15:10+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -1989,7 +1990,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "installation-source": "dist",
@@ -2015,7 +2016,7 @@
             "description": "A generic function and convention to trigger deprecation notices",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/deprecation-contracts/tree/v3.7.1"
+                "source": "https://github.com/symfony/deprecation-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -2127,24 +2128,24 @@
         },
         {
             "name": "symfony/event-dispatcher-contracts",
-            "version": "v3.7.1",
-            "version_normalized": "3.7.1.0",
+            "version": "v3.8.1",
+            "version_normalized": "3.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/event-dispatcher-contracts.git",
-                "reference": "c7de7a00ffb67842132da02ea92988a39ccd9f4e"
+                "reference": "658e29751424da3ef4758c60f769e59d1b2981eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/event-dispatcher-contracts/zipball/c7de7a00ffb67842132da02ea92988a39ccd9f4e",
-                "reference": "c7de7a00ffb67842132da02ea92988a39ccd9f4e",
+                "url": "https://api.github.com/repos/symfony/event-dispatcher-contracts/zipball/658e29751424da3ef4758c60f769e59d1b2981eb",
+                "reference": "658e29751424da3ef4758c60f769e59d1b2981eb",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.1",
                 "psr/event-dispatcher": "^1"
             },
-            "time": "2026-06-05T06:23:12+00:00",
+            "time": "2026-09-16T14:15:10+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2152,7 +2153,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "installation-source": "dist",
@@ -2186,7 +2187,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/event-dispatcher-contracts/tree/v3.7.1"
+                "source": "https://github.com/symfony/event-dispatcher-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -2210,17 +2211,17 @@
         },
         {
             "name": "symfony/http-client",
-            "version": "v7.4.21",
-            "version_normalized": "7.4.21.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client.git",
-                "reference": "121bf3a973bfd852db85ec32d0d64e9fbed4449b"
+                "reference": "dd80bc4588b7b36cb5ff05e65d55d8bd028ee7d2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/121bf3a973bfd852db85ec32d0d64e9fbed4449b",
-                "reference": "121bf3a973bfd852db85ec32d0d64e9fbed4449b",
+                "url": "https://api.github.com/repos/symfony/http-client/zipball/dd80bc4588b7b36cb5ff05e65d55d8bd028ee7d2",
+                "reference": "dd80bc4588b7b36cb5ff05e65d55d8bd028ee7d2",
                 "shasum": ""
             },
             "require": {
@@ -2247,19 +2248,21 @@
                 "amphp/http-client": "^4.2.1|^5.0",
                 "amphp/http-tunnel": "^1.0|^2.0",
                 "guzzlehttp/promises": "^1.4|^2.0",
+                "kelunik/certificate": "^1.1.3",
                 "nyholm/psr7": "^1.0",
                 "php-http/httplug": "^1.0|^2.0",
                 "psr/http-client": "^1.0",
                 "symfony/amphp-http-client-meta": "^1.0|^2.0",
                 "symfony/cache": "^6.4|^7.0|^8.0",
                 "symfony/dependency-injection": "^6.4|^7.0|^8.0",
+                "symfony/http-foundation": "^6.4.50|^7.4.23|^8.1.11",
                 "symfony/http-kernel": "^6.4|^7.0|^8.0",
                 "symfony/messenger": "^6.4|^7.0|^8.0",
                 "symfony/process": "^6.4|^7.0|^8.0",
                 "symfony/rate-limiter": "^6.4|^7.0|^8.0",
                 "symfony/stopwatch": "^6.4|^7.0|^8.0"
             },
-            "time": "2026-10-13T15:31:38+00:00",
+            "time": "2026-12-29T22:44:23+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2290,7 +2293,7 @@
                 "http"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client/tree/v7.4.21"
+                "source": "https://github.com/symfony/http-client/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -2314,23 +2317,23 @@
         },
         {
             "name": "symfony/http-client-contracts",
-            "version": "v3.7.3",
-            "version_normalized": "3.7.3.0",
+            "version": "v3.8.1",
+            "version_normalized": "3.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client-contracts.git",
-                "reference": "35be0019e2c2c9fba80f9dc033290a5240f7b44f"
+                "reference": "f9f94260f787446c6fd430b2ae1969fe41ae1ba8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client-contracts/zipball/35be0019e2c2c9fba80f9dc033290a5240f7b44f",
-                "reference": "35be0019e2c2c9fba80f9dc033290a5240f7b44f",
+                "url": "https://api.github.com/repos/symfony/http-client-contracts/zipball/f9f94260f787446c6fd430b2ae1969fe41ae1ba8",
+                "reference": "f9f94260f787446c6fd430b2ae1969fe41ae1ba8",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.1"
             },
-            "time": "2026-08-04T08:41:16+00:00",
+            "time": "2026-10-04T15:04:25+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2338,7 +2341,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "installation-source": "dist",
@@ -2375,7 +2378,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client-contracts/tree/v3.7.3"
+                "source": "https://github.com/symfony/http-client-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -2485,17 +2488,17 @@
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
-            "version": "v1.43.0",
-            "version_normalized": "1.43.0.0",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
-                "reference": "5cac8f4db97208823aa353f59a01faad2da52c75"
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5cac8f4db97208823aa353f59a01faad2da52c75",
-                "reference": "5cac8f4db97208823aa353f59a01faad2da52c75",
+                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
                 "shasum": ""
             },
             "require": {
@@ -2504,7 +2507,7 @@
             "suggest": {
                 "ext-intl": "For best performance"
             },
-            "time": "2026-09-25T15:46:47+00:00",
+            "time": "2026-12-05T12:29:26+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2546,7 +2549,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -2658,17 +2661,17 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.0",
-            "version_normalized": "1.43.0.0",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "4d5d331bf731e0aedbc6b2f5e61135b7b7996a72"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/4d5d331bf731e0aedbc6b2f5e61135b7b7996a72",
-                "reference": "4d5d331bf731e0aedbc6b2f5e61135b7b7996a72",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -2681,7 +2684,7 @@
             "suggest": {
                 "ext-mbstring": "For best performance"
             },
-            "time": "2026-09-24T15:19:04+00:00",
+            "time": "2026-12-05T12:29:41+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2722,7 +2725,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -2746,23 +2749,23 @@
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.43.0",
-            "version_normalized": "1.43.0.0",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.2"
             },
-            "time": "2026-09-25T15:50:05+00:00",
+            "time": "2026-12-05T12:29:41+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2805,7 +2808,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -2912,23 +2915,23 @@
         },
         {
             "name": "symfony/polyfill-php85",
-            "version": "v1.43.0",
-            "version_normalized": "1.43.0.0",
+            "version": "v1.44.0",
+            "version_normalized": "1.44.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php85.git",
-                "reference": "86a42cbcc07adc331481a5ab310a4024bfc227f6"
+                "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php85/zipball/86a42cbcc07adc331481a5ab310a4024bfc227f6",
-                "reference": "86a42cbcc07adc331481a5ab310a4024bfc227f6",
+                "url": "https://api.github.com/repos/symfony/polyfill-php85/zipball/94c794cb5ba51784bc259f11e9f128593297d8dc",
+                "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.2"
             },
-            "time": "2026-09-25T15:46:47+00:00",
+            "time": "2026-10-30T15:20:09+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2971,7 +2974,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php85/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php85/tree/v1.44.0"
             },
             "funding": [
                 {
@@ -3081,17 +3084,17 @@
         },
         {
             "name": "symfony/property-access",
-            "version": "v7.4.16",
-            "version_normalized": "7.4.16.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-access.git",
-                "reference": "c3dce76a6697c6428f7d80d5cd1cf0aa5d9679f3"
+                "reference": "af995546ed3aa7d5a3f8e86552e5793eb82675a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-access/zipball/c3dce76a6697c6428f7d80d5cd1cf0aa5d9679f3",
-                "reference": "c3dce76a6697c6428f7d80d5cd1cf0aa5d9679f3",
+                "url": "https://api.github.com/repos/symfony/property-access/zipball/af995546ed3aa7d5a3f8e86552e5793eb82675a3",
+                "reference": "af995546ed3aa7d5a3f8e86552e5793eb82675a3",
                 "shasum": ""
             },
             "require": {
@@ -3102,7 +3105,7 @@
                 "symfony/cache": "^6.4|^7.0|^8.0",
                 "symfony/var-exporter": "^6.4.1|^7.0.1|^8.0"
             },
-            "time": "2026-07-30T12:37:26+00:00",
+            "time": "2026-12-30T06:42:29+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3141,7 +3144,7 @@
                 "reflection"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-access/tree/v7.4.16"
+                "source": "https://github.com/symfony/property-access/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3165,24 +3168,24 @@
         },
         {
             "name": "symfony/property-info",
-            "version": "v7.4.20",
-            "version_normalized": "7.4.20.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-info.git",
-                "reference": "d24c4c810b1285c5d8d77c6fd7b25e714479bd48"
+                "reference": "16e2b91554669c156aafd3674350df3d1f4a9abd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-info/zipball/d24c4c810b1285c5d8d77c6fd7b25e714479bd48",
-                "reference": "d24c4c810b1285c5d8d77c6fd7b25e714479bd48",
+                "url": "https://api.github.com/repos/symfony/property-info/zipball/16e2b91554669c156aafd3674350df3d1f4a9abd",
+                "reference": "16e2b91554669c156aafd3674350df3d1f4a9abd",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/string": "^6.4|^7.0|^8.0",
-                "symfony/type-info": "^7.4.7|^8.0.7"
+                "symfony/type-info": "^7.4.26|~8.1.14|^8.2.1"
             },
             "conflict": {
                 "phpdocumentor/reflection-docblock": "<5.2|>=7",
@@ -3198,7 +3201,7 @@
                 "symfony/dependency-injection": "^6.4|^7.0|^8.0",
                 "symfony/serializer": "^6.4|^7.0|^8.0"
             },
-            "time": "2026-09-28T09:47:41+00:00",
+            "time": "2026-12-29T10:02:21+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3234,7 +3237,7 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-info/tree/v7.4.20"
+                "source": "https://github.com/symfony/property-info/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3258,17 +3261,17 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v7.4.21",
-            "version_normalized": "7.4.21.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "2966bc53636dde874e63f8727da3aa306f479f4d"
+                "reference": "d44a2b822d6b173ebc15faec6974c4ee23a4d7b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/2966bc53636dde874e63f8727da3aa306f479f4d",
-                "reference": "2966bc53636dde874e63f8727da3aa306f479f4d",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/d44a2b822d6b173ebc15faec6974c4ee23a4d7b5",
+                "reference": "d44a2b822d6b173ebc15faec6974c4ee23a4d7b5",
                 "shasum": ""
             },
             "require": {
@@ -3313,7 +3316,7 @@
                 "symfony/var-exporter": "^6.4|^7.0|^8.0",
                 "symfony/yaml": "^6.4|^7.0|^8.0"
             },
-            "time": "2026-10-12T18:56:36+00:00",
+            "time": "2026-12-30T09:01:19+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3341,7 +3344,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v7.4.21"
+                "source": "https://github.com/symfony/serializer/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3365,17 +3368,17 @@
         },
         {
             "name": "symfony/service-contracts",
-            "version": "v3.7.3",
-            "version_normalized": "3.7.3.0",
+            "version": "v3.8.1",
+            "version_normalized": "3.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/service-contracts.git",
-                "reference": "15e6a07ec2a2c75ceb1b21dd98105ee8456d2257"
+                "reference": "052852a96fd5e5ebdb617dba22031e41a3300fb5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/service-contracts/zipball/15e6a07ec2a2c75ceb1b21dd98105ee8456d2257",
-                "reference": "15e6a07ec2a2c75ceb1b21dd98105ee8456d2257",
+                "url": "https://api.github.com/repos/symfony/service-contracts/zipball/052852a96fd5e5ebdb617dba22031e41a3300fb5",
+                "reference": "052852a96fd5e5ebdb617dba22031e41a3300fb5",
                 "shasum": ""
             },
             "require": {
@@ -3386,7 +3389,7 @@
             "conflict": {
                 "ext-psr": "<1.1|>=2"
             },
-            "time": "2026-07-27T15:39:01+00:00",
+            "time": "2026-10-20T17:38:25+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -3394,7 +3397,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "installation-source": "dist",
@@ -3431,7 +3434,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/service-contracts/tree/v3.7.3"
+                "source": "https://github.com/symfony/service-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -3455,17 +3458,17 @@
         },
         {
             "name": "symfony/string",
-            "version": "v7.4.21",
-            "version_normalized": "7.4.21.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "9bc35d074ad16a58c21cd52b18c5cacc4f4c3981"
+                "reference": "9c9f9a7787044e1d216a967ca55de6c623b3d899"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/9bc35d074ad16a58c21cd52b18c5cacc4f4c3981",
-                "reference": "9bc35d074ad16a58c21cd52b18c5cacc4f4c3981",
+                "url": "https://api.github.com/repos/symfony/string/zipball/9c9f9a7787044e1d216a967ca55de6c623b3d899",
+                "reference": "9c9f9a7787044e1d216a967ca55de6c623b3d899",
                 "shasum": ""
             },
             "require": {
@@ -3486,7 +3489,7 @@
                 "symfony/translation-contracts": "^2.5|^3.0",
                 "symfony/var-exporter": "^6.4|^7.0|^8.0"
             },
-            "time": "2026-10-03T15:15:30+00:00",
+            "time": "2026-12-30T09:44:06+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3525,7 +3528,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v7.4.21"
+                "source": "https://github.com/symfony/string/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3549,17 +3552,17 @@
         },
         {
             "name": "symfony/type-info",
-            "version": "v7.4.20",
-            "version_normalized": "7.4.20.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/type-info.git",
-                "reference": "bbaaf3366400f5c85f66800b955c77b46e8abad2"
+                "reference": "e936b4e8d4fad555ae2ebfe090cbaa6b8f92ed84"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/type-info/zipball/bbaaf3366400f5c85f66800b955c77b46e8abad2",
-                "reference": "bbaaf3366400f5c85f66800b955c77b46e8abad2",
+                "url": "https://api.github.com/repos/symfony/type-info/zipball/e936b4e8d4fad555ae2ebfe090cbaa6b8f92ed84",
+                "reference": "e936b4e8d4fad555ae2ebfe090cbaa6b8f92ed84",
                 "shasum": ""
             },
             "require": {
@@ -3573,7 +3576,7 @@
             "require-dev": {
                 "phpstan/phpdoc-parser": "^1.30|^2.0"
             },
-            "time": "2026-09-28T12:19:37+00:00",
+            "time": "2026-12-29T15:14:15+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3611,7 +3614,7 @@
                 "type"
             ],
             "support": {
-                "source": "https://github.com/symfony/type-info/tree/v7.4.20"
+                "source": "https://github.com/symfony/type-info/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3635,17 +3638,17 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v7.4.21",
-            "version_normalized": "7.4.21.0",
+            "version": "v7.4.28",
+            "version_normalized": "7.4.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc"
+                "reference": "22cc8a17854dc87fd4ddffd5c0ff51de0cadb1aa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/3e706a245b5343ea93be9cafe84525bfb54e60fc",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/22cc8a17854dc87fd4ddffd5c0ff51de0cadb1aa",
+                "reference": "22cc8a17854dc87fd4ddffd5c0ff51de0cadb1aa",
                 "shasum": ""
             },
             "require": {
@@ -3655,7 +3658,7 @@
             "require-dev": {
                 "symfony/console": "^6.4|^7.0|^8.0"
             },
-            "time": "2026-10-12T14:31:36+00:00",
+            "time": "2026-12-23T13:48:02+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3692,7 +3695,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v7.4.21"
+                "source": "https://github.com/symfony/uid/tree/v7.4.28"
             },
             "funding": [
                 {
@@ -3716,17 +3719,17 @@
         },
         {
             "name": "webmozart/assert",
-            "version": "2.5.0",
-            "version_normalized": "2.5.0.0",
+            "version": "2.6.0",
+            "version_normalized": "2.6.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webmozarts/assert.git",
-                "reference": "8a163706bbcac613733dba03f51e13b5eb1bb819"
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webmozarts/assert/zipball/8a163706bbcac613733dba03f51e13b5eb1bb819",
-                "reference": "8a163706bbcac613733dba03f51e13b5eb1bb819",
+                "url": "https://api.github.com/repos/webmozarts/assert/zipball/b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
                 "shasum": ""
             },
             "require": {
@@ -3740,7 +3743,7 @@
                 "ext-simplexml": "",
                 "ext-spl": ""
             },
-            "time": "2026-10-05T23:14:19+00:00",
+            "time": "2026-12-09T11:00:09+00:00",
             "type": "library",
             "extra": {
                 "psalm": {
@@ -3779,7 +3782,7 @@
             ],
             "support": {
                 "issues": "https://github.com/webmozarts/assert/issues",
-                "source": "https://github.com/webmozarts/assert/tree/2.5.0"
+                "source": "https://github.com/webmozarts/assert/tree/2.6.0"
             },
             "install-path": "../webmozart/assert"
         }

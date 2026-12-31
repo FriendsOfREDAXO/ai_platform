@@ -72,10 +72,20 @@ final class DateTimeNormalizer implements NormalizerInterface, DenormalizerInter
             $data = $data->setTimezone($timezone);
         }
 
-        return match ($context[self::CAST_KEY] ?? $this->defaultContext[self::CAST_KEY] ?? false) {
-            'int' => (int) $data->format($dateTimeFormat),
-            'float' => (float) $data->format($dateTimeFormat),
-            default => $data->format($dateTimeFormat),
+        $cast = $context[self::CAST_KEY] ?? $this->defaultContext[self::CAST_KEY];
+        $value = $data->format($dateTimeFormat);
+
+        // Before the epoch, negative whole seconds and positive fractions must be added.
+        if ('float' === $cast && ('U.u' === $dateTimeFormat || 'U.v' === $dateTimeFormat) && '-' === $value[0]) {
+            [$seconds, $fraction] = explode('.', $value);
+
+            return round((float) $seconds + (float) ('0.'.$fraction), \strlen($fraction));
+        }
+
+        return match ($cast) {
+            'int' => (int) $value,
+            'float' => (float) $value,
+            default => $value,
         };
     }
 
@@ -89,13 +99,26 @@ final class DateTimeNormalizer implements NormalizerInterface, DenormalizerInter
      */
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): \DateTimeInterface
     {
+        $dateTimeFormat = $context[self::FORMAT_KEY] ?? $this->defaultContext[self::FORMAT_KEY] ?? null;
+
+        // Encoders like CSV and XML return the numbers written with the "float" cast as strings
+        if (\is_string($data) && ('U.u' === $dateTimeFormat || 'U.v' === $dateTimeFormat) && 'float' === ($context[self::CAST_KEY] ?? $this->defaultContext[self::CAST_KEY]) && is_numeric($data)) {
+            $data = (float) $data;
+        }
+
         if (\is_int($data) || \is_float($data)) {
-            switch ($context[self::FORMAT_KEY] ?? $this->defaultContext[self::FORMAT_KEY] ?? null) {
+            switch ($dateTimeFormat) {
                 case 'U':
                     $data = \sprintf('%d', $data);
                     break;
                 case 'U.u':
-                    $data = \sprintf('%.6F', $data);
+                case 'U.v':
+                    $digits = 'U.u' === $dateTimeFormat ? 6 : 3;
+                    $data = \sprintf('%.'.$digits.'F', $data);
+                    // PHP reads "-1.250000" as -1 + 0.25, so -1.25 must be written "-2.750000".
+                    if ('-' === $data[0] && is_numeric($data) && str_repeat('0', $digits) !== $fraction = substr($data, -$digits)) {
+                        $data = \sprintf('%.0F.%0'.$digits.'d', (float) substr($data, 0, -$digits - 1) - 1, 10 ** $digits - (int) $fraction);
+                    }
                     break;
             }
         }
@@ -114,6 +137,8 @@ final class DateTimeNormalizer implements NormalizerInterface, DenormalizerInter
 
             if (null !== $dateTimeFormat) {
                 if (false !== $object = $type::createFromFormat($dateTimeFormat, $data, $timezone)) {
+                    $this->rejectNonexistentDate($type::getLastErrors(), $data, $dateTimeFormat, $context);
+
                     return $this->enforceTimezone($object, $context);
                 }
 
@@ -125,15 +150,30 @@ final class DateTimeNormalizer implements NormalizerInterface, DenormalizerInter
             $defaultDateTimeFormat = $this->defaultContext[self::FORMAT_KEY] ?? null;
 
             if (null !== $defaultDateTimeFormat) {
-                if (false !== $object = $type::createFromFormat($defaultDateTimeFormat, $data, $timezone)) {
-                    return $this->enforceTimezone($object, $context);
+                try {
+                    if (false !== $object = $type::createFromFormat($defaultDateTimeFormat, $data, $timezone)) {
+                        $this->rejectNonexistentDate($type::getLastErrors(), $data, $defaultDateTimeFormat, $context);
+
+                        return $this->enforceTimezone($object, $context);
+                    }
+                } catch (NotNormalizableValueException $e) {
+                    throw $e;
+                } catch (\Exception) {
                 }
             }
 
-            return $this->enforceTimezone(new $type($data, $timezone), $context);
+            $object = new $type($data, $timezone);
+            // the constructor of $type can parse another date, which resets getLastErrors()
+            $result = date_parse($data);
+            // PHP gives the same warning for ordinal dates, e.g. "2020-060", but reads them correctly
+            if (31 >= $result['day']) {
+                $this->rejectNonexistentDate($result, $data, null, $context);
+            }
+
+            return $this->enforceTimezone($object, $context);
         } catch (NotNormalizableValueException $e) {
             throw $e;
-        } catch (\Exception $e) {
+        } catch (\Exception|\ValueError $e) {
             throw NotNormalizableValueException::createForUnexpectedDataType($e->getMessage(), $data, ['string'], $context['deserialization_path'] ?? null, false, $e->getCode(), $e);
         }
     }
@@ -141,6 +181,22 @@ final class DateTimeNormalizer implements NormalizerInterface, DenormalizerInter
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
         return is_a($type, \DateTimeInterface::class, true);
+    }
+
+    /**
+     * Rejects dates that PHP moves to the next month with only a warning, e.g. February 30th.
+     *
+     * Other warnings, e.g. for leap seconds or for the trailing data allowed by the "+" format modifier, do not make the input invalid.
+     *
+     * @throws NotNormalizableValueException
+     */
+    private function rejectNonexistentDate(array|false $result, string $data, ?string $dateTimeFormat, array $context): void
+    {
+        if (!$warnings = array_filter($result['warnings'] ?? [], static fn (string $warning) => 'The parsed date was invalid' === $warning)) {
+            return;
+        }
+
+        throw NotNormalizableValueException::createForUnexpectedDataType(\sprintf('Parsing datetime string "%s"%s resulted in %d warnings: ', $data, null === $dateTimeFormat ? '' : \sprintf(' using format "%s"', $dateTimeFormat), \count($warnings))."\n".implode("\n", $this->formatDateTimeErrors($warnings)), $data, ['string'], $context['deserialization_path'] ?? null, true);
     }
 
     /**

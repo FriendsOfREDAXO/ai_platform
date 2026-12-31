@@ -35,7 +35,7 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
     private ?int $remaining = null;
 
     private ?Dechunker $dechunker;
-    private float $pauseExpiry = 0.0;
+    private Canary $countCanary;
 
     /**
      * @internal
@@ -66,12 +66,20 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
         $info['user_data'] = $options['user_data'];
         $info['max_duration'] = $options['max_duration'];
         ++$multi->responseCount;
+        // Decorators can call __destruct() before PHP does, so the count is decremented when the response is freed
+        $this->countCanary = new Canary(static function () use ($multi) {
+            // Clear the DNS cache when all requests completed
+            if (0 >= --$multi->responseCount) {
+                $multi->responseCount = 0;
+                $multi->dnsCache = [];
+            }
+        });
 
         $this->initializer = static fn (self $response) => null === $response->remaining;
 
         $pauseExpiry = &$this->pauseExpiry;
         $info['pause_handler'] = static function (float $duration) use (&$pauseExpiry) {
-            $pauseExpiry = 0 < $duration ? hrtime(true) / 1E9 + $duration : 0;
+            $pauseExpiry = 0 < $duration ? hrtime(true) / 1E9 + $duration : min($pauseExpiry, hrtime(true) / 1E9);
         };
 
         $this->canary = new Canary(static function () use ($multi, $id) {
@@ -99,22 +107,19 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
 
     public function __destruct()
     {
-        try {
-            $this->doDestruct();
-        } finally {
-            // Clear the DNS cache when all requests completed
-            if (0 >= --$this->multi->responseCount) {
-                $this->multi->responseCount = 0;
-                $this->multi->dnsCache = [];
-            }
-        }
+        $this->doDestruct();
     }
 
     private function open(): void
     {
         $url = $this->url;
 
-        set_error_handler(function ($type, $msg) use (&$url) {
+        $previous = set_error_handler(function ($type, $msg, $file, $line) use (&$url, &$previous) {
+            // Only the warnings and notices of the native calls below and of the DNS lookup are connection failures
+            if (!((\E_WARNING | \E_NOTICE) & $type) || !\in_array($file, [__FILE__, \dirname(__DIR__).\DIRECTORY_SEPARATOR.'HttpClientTrait.php'], true)) {
+                return $previous ? $previous($type, $msg, $file, $line) : false;
+            }
+
             if (\E_NOTICE !== $type || 'fopen(): Content-type not specified assuming application/x-www-form-urlencoded' !== $msg) {
                 throw new TransportException($msg);
             }
@@ -126,6 +131,10 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
             $this->info['start_time'] = microtime(true);
 
             [$resolver, $url] = ($this->resolver)($this->multi);
+
+            if ($this->maxDurationExpiry) {
+                stream_context_set_option($this->context, 'http', 'timeout', max(0.001, min(stream_context_get_options($this->context)['http']['timeout'], $this->maxDurationExpiry - hrtime(true) / 1E9)));
+            }
 
             while (true) {
                 $context = stream_context_get_options($this->context);
@@ -147,8 +156,37 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
                 }
 
                 // Send request and follow redirects when needed
-                $this->handle = $h = fopen($url, 'r', false, $this->context);
+                if (!$this->handle = $h = fopen($url, 'r', false, $this->context)) {
+                    throw new TransportException(\sprintf('Connection could not be established for "%s".', implode('', $this->info['url'])));
+                }
+
                 self::addResponseHeaders(stream_get_meta_data($h)['wrapper_data'], $this->info, $this->headers, $this->info['debug']);
+
+                // fopen() skips one informational response at most
+                while (100 <= $this->info['http_code'] && 200 > $this->info['http_code'] && 101 !== $this->info['http_code']) {
+                    $responseHeaders = [];
+                    while (false !== ($line = fgets($h)) && '' !== $line = rtrim($line, "\r\n")) {
+                        $responseHeaders[] = $line;
+                    }
+
+                    if (!$responseHeaders) {
+                        break;
+                    }
+
+                    self::addResponseHeaders($responseHeaders, $this->info, $this->headers, $this->info['debug']);
+                }
+
+                $meta = stream_get_meta_data($h);
+
+                // fopen() doesn't fail when the connection closes or times out before the end of the headers
+                if ($meta['eof']) {
+                    throw new TransportException(\sprintf('Connection closed before the end of the response headers for "%s".', implode('', $this->info['url'])));
+                }
+
+                if ($meta['timed_out']) {
+                    throw new TransportException(\sprintf('Idle timeout reached for "%s".', implode('', $this->info['url'])));
+                }
+
                 $url = $resolver($this->multi, $this->headers['location'][0] ?? null, $this->context);
 
                 if (null === $url) {
@@ -175,22 +213,18 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
         stream_set_blocking($h, false);
         unset($this->context, $this->resolver);
 
-        if (isset($this->headers['content-length'])) {
-            $this->remaining = (int) $this->headers['content-length'][0];
-        } elseif ('chunked' === ($this->headers['transfer-encoding'][0] ?? null)) {
+        if ('HEAD' === $context['http']['method'] || \in_array($this->info['http_code'], [204, 304], true)) {
+            $this->remaining = 0;
+        } elseif ('chunked' === strtolower($this->headers['transfer-encoding'][0] ?? '')) {
+            // Transfer-Encoding overrides Content-Length, see RFC 9112 section 6.3
             $this->remaining = -1;
+        } elseif (isset($this->headers['content-length'])) {
+            $this->remaining = (int) $this->headers['content-length'][0];
         } else {
             $this->remaining = -2;
         }
 
         $this->multi->handlesActivity[$this->id] = [new FirstChunk()];
-
-        if ('HEAD' === $context['http']['method'] || \in_array($this->info['http_code'], [204, 304], true)) {
-            $this->multi->handlesActivity[$this->id][] = null;
-            $this->multi->handlesActivity[$this->id][] = null;
-
-            return;
-        }
 
         $host = parse_url($this->info['redirect_url'] ?? $this->url, \PHP_URL_HOST);
         $this->multi->lastTimeout = null;
@@ -225,12 +259,12 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
     private static function perform(ClientState $multi, ?array $responses = null): void
     {
         foreach ($multi->openHandles as $i => [$pauseExpiry, $h, $dechunker, $onProgress]) {
-            if ($pauseExpiry) {
-                if (hrtime(true) / 1E9 < $pauseExpiry) {
-                    continue;
-                }
+            if (null === $h) {
+                continue;
+            }
 
-                $multi->openHandles[$i][0] = 0;
+            if ($pauseExpiry && hrtime(true) / 1E9 < $pauseExpiry) {
+                continue;
             }
 
             $hasActivity = false;
@@ -274,7 +308,7 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
                 $info['total_time'] = microtime(true) - $info['start_time'];
                 $info['starttransfer_time'] = $info['starttransfer_time'] ?: $info['total_time'];
 
-                if ($onProgress) {
+                if ($onProgress && ($hasActivity || $remaining)) {
                     try {
                         $onProgress(-1);
                     } catch (\Throwable $e) {
@@ -319,7 +353,7 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
                 $maxHosts = 0;
             } else {
                 // Create empty open handles to tell we still have pending requests
-                $multi->openHandles[$i] = [\INF, null, null, null];
+                $multi->openHandles[$i] = [&$response->pauseExpiry, null, null, null];
             }
         }
     }
@@ -337,16 +371,11 @@ final class NativeResponse implements ResponseInterface, StreamableInterface
         $now = null;
 
         foreach ($multi->openHandles as [$pauseExpiry, $h]) {
-            if (null === $h) {
-                continue;
-            }
-
             if ($pauseExpiry && ($now ??= hrtime(true) / 1E9) < $pauseExpiry) {
                 $timeout = min($timeout, $pauseExpiry - $now);
-                continue;
+            } elseif (null !== $h) {
+                $handles[] = $h;
             }
-
-            $handles[] = $h;
         }
 
         if (!$handles) {

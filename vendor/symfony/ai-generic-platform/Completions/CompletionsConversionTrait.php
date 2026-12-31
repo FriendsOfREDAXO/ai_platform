@@ -13,6 +13,7 @@ namespace Symfony\AI\Platform\Bridge\Generic\Completions;
 
 use Symfony\AI\Platform\Exception\IncompleteStreamException;
 use Symfony\AI\Platform\Exception\MalformedToolCallException;
+use Symfony\AI\Platform\Exception\MaxOutputTokensException;
 use Symfony\AI\Platform\Exception\RateLimitExceededException;
 use Symfony\AI\Platform\Exception\RuntimeException;
 use Symfony\AI\Platform\Exception\ServerException;
@@ -42,12 +43,16 @@ trait CompletionsConversionTrait
 {
     use FinishReasonAwareTrait;
 
+    private const TOOL_CALL_TRUNCATED_MESSAGE = 'Model truncated the response inside a tool call after reaching the output token limit. Raise the output token budget or reduce the request scope.';
+
     protected function convertStream(RawResultInterface $result): \Generator
     {
         $toolCalls = [];
+        $sawToolCallComplete = false;
         $reasoning = '';
         $sawChunk = false;
         $finishReason = null;
+        $usage = null;
 
         foreach ($result->getDataStream() as $data) {
             if (isset($data['error'])) {
@@ -70,7 +75,7 @@ trait CompletionsConversionTrait
             $sawChunk = true;
 
             // A non-null finish_reason on the leading choice marks the terminal content chunk.
-            // It is null on every non-final chunk, and a trailing usage-only chunk has choices: [].
+            // It is null on every non-final chunk, yet OpenRouter repeats it on the trailing usage chunk.
             // With n > 1 every choice terminates in its own chunk; the leading one wins, matching
             // the buffered path where the metadata of the first choice surfaces on the result.
             if (null !== ($data['choices'][0]['finish_reason'] ?? null)) {
@@ -78,7 +83,8 @@ trait CompletionsConversionTrait
             }
 
             if (isset($data['usage'])) {
-                yield $this->convertStreamUsage($data['usage'], $data['model'] ?? null);
+                // Usage describes the whole request, even when reported on multiple chunks.
+                $usage = $this->convertStreamUsage($data['usage'], $data['model'] ?? null);
             }
 
             yield from $this->yieldChunkMetadata($data);
@@ -88,7 +94,12 @@ trait CompletionsConversionTrait
                 $toolCalls = $this->convertStreamToToolCalls($toolCalls, $data);
             }
 
-            if ([] !== $toolCalls && $this->isToolCallsStreamFinished($data)) {
+            if (!$sawToolCallComplete && [] !== $toolCalls && $this->isToolCallsStreamFinished($data)) {
+                if ('length' === ($data['choices'][0]['finish_reason'] ?? null)) {
+                    throw new MaxOutputTokensException(self::TOOL_CALL_TRUNCATED_MESSAGE);
+                }
+
+                $sawToolCallComplete = true;
                 yield new ToolCallComplete(array_map($this->convertToolCall(...), $toolCalls));
             }
 
@@ -101,6 +112,10 @@ trait CompletionsConversionTrait
 
         if ($sawChunk && null === $finishReason) {
             throw new IncompleteStreamException('Completions stream ended before a finish reason was received.');
+        }
+
+        if (null !== $usage) {
+            yield $usage;
         }
 
         // Emitted last so the reason never precedes the visible deltas of the chunk that carried it:
@@ -259,6 +274,10 @@ trait CompletionsConversionTrait
     protected function convertChoice(array $choice): ToolCallResult|TextResult
     {
         if ([] !== ($choice['message']['tool_calls'] ?? [])) {
+            if ('length' === $choice['finish_reason']) {
+                throw new MaxOutputTokensException(self::TOOL_CALL_TRUNCATED_MESSAGE);
+            }
+
             return $this->withFinishReason(new ToolCallResult(array_map([$this, 'convertToolCall'], $choice['message']['tool_calls'])), FinishReasonMapper::map($choice['finish_reason']));
         }
 

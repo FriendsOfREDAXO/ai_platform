@@ -14,7 +14,7 @@ Die **KI Platform** ist das zentrale AddOn fuer die Integration von KI-Diensten 
 - Eingebautes `redaxo_status` MCP-Tool (Systeminfos der REDAXO-Instanz, public)
 - Änderungswuensche: Agenten und AddOns reichen Inhaltsaenderungen ein, ein Redakteur gibt sie frei — fuer Slices, Artikel, Kategorien, Metainfo, Medien und YForm-Datensaetze
 - Extension Points fuer andere AddOns (MCP-Tools, Agent-Tools, eigene Scopes, eigene Änderungstypen, eigene LLM-Provider)
-- Basiert auf [Symfony AI](https://symfony.com/ai) (v0.13)
+- Basiert auf [Symfony AI](https://symfony.com/ai) (v0.15)
 
 ## Unterstuetzte Provider
 

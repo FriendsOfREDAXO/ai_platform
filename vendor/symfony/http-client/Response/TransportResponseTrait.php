@@ -47,6 +47,8 @@ trait TransportResponseTrait
     private ?array $finalInfo = null;
     private ?LoggerInterface $logger = null;
     private bool $didTimeout = false;
+    private float $pauseExpiry = 0.0;
+    private float $maxDurationExpiry = 0.0;
 
     public function getStatusCode(): int
     {
@@ -167,6 +169,8 @@ trait TransportResponseTrait
             $hasActivity = false;
             $timeoutMax = 0;
             $timeoutMin = $timeout ?? \INF;
+            $idleTimeMax = 0;
+            $maxDurationExpiry = \INF;
 
             /** @var ClientState $multi */
             foreach ($runningResponses as $i => [$multi, &$responses]) {
@@ -177,6 +181,18 @@ trait TransportResponseTrait
                     $timeoutMin = min($timeoutMin, $response->timeout, 1);
                     $chunk = false;
 
+                    if ($response->pauseExpiry && 0 < ($response->info['max_duration'] ?? 0) && isset($multi->openHandles[$j])) {
+                        // The time spent paused counts toward max_duration
+                        $response->maxDurationExpiry = $response->maxDurationExpiry ?: hrtime(true) / 1E9 + $response->info['max_duration'] - $response->getInfo('total_time');
+
+                        if (hrtime(true) / 1E9 < $response->maxDurationExpiry) {
+                            $maxDurationExpiry = min($maxDurationExpiry, $response->maxDurationExpiry);
+                        } else {
+                            $multi->handlesActivity[$j][] = null;
+                            $multi->handlesActivity[$j][] = new TransportException(\sprintf('Max duration was reached for "%s".', $response->getInfo('url')));
+                        }
+                    }
+
                     if (isset($multi->handlesActivity[$j])) {
                         $multi->lastTimeout = null;
                         $elapsedTimeout = 0;
@@ -184,12 +200,13 @@ trait TransportResponseTrait
                         $hasActivity = true;
                         unset($responses[$j]);
                         continue;
-                    } elseif ($elapsedTimeout >= $timeoutMax) {
+                    } elseif (($idleTime = null === $timeout && $response->pauseExpiry ? min($elapsedTimeout, hrtime(true) / 1E9 - $response->pauseExpiry) : $elapsedTimeout) >= $timeoutMax) {
                         $response->didTimeout = true;
                         $multi->handlesActivity[$j] = [new ErrorChunk($response->offset, \sprintf('Idle timeout reached for "%s".', $response->getInfo('url')))];
                         $multi->lastTimeout ??= $lastActivity;
                         $elapsedTimeout = $timeoutMax;
                     } else {
+                        $idleTimeMax = max($idleTimeMax, $idleTime);
                         continue;
                     }
 
@@ -197,8 +214,14 @@ trait TransportResponseTrait
                     $hasActivity = true;
 
                     while ($multi->handlesActivity[$j] ?? false) {
-                        if (\is_string($chunk = array_shift($multi->handlesActivity[$j]))) {
-                            if (null !== $response->inflate && false === $chunk = @inflate_add($response->inflate, $chunk)) {
+                        // Keys are consecutive: compute the first one, as array_shift() would reindex the queue at each chunk
+                        end($multi->handlesActivity[$j]);
+                        $k = key($multi->handlesActivity[$j]) + 1 - \count($multi->handlesActivity[$j]);
+                        $chunk = $multi->handlesActivity[$j][$k];
+                        unset($multi->handlesActivity[$j][$k]);
+
+                        if (\is_string($chunk)) {
+                            if (null !== $response->inflate && false === $chunk = self::inflate($response->inflate, $chunk)) {
                                 $multi->handlesActivity[$j] = [null, new TransportException(\sprintf('Error while processing content unencoding for "%s".', $response->getInfo('url')))];
                                 continue;
                             }
@@ -212,7 +235,7 @@ trait TransportResponseTrait
                             $chunk = new DataChunk($response->offset, $chunk);
                             $response->offset += $chunkLen;
                         } elseif (null === $chunk) {
-                            $e = $multi->handlesActivity[$j][0];
+                            $e = $multi->handlesActivity[$j][1 + $k];
                             unset($responses[$j], $multi->handlesActivity[$j]);
                             $response->close();
 
@@ -233,6 +256,10 @@ trait TransportResponseTrait
                             }
                         } elseif ($chunk instanceof ErrorChunk) {
                             unset($responses[$j]);
+
+                            if (!$multi->handlesActivity[$j]) {
+                                unset($multi->handlesActivity[$j]);
+                            }
                         } elseif ($chunk instanceof FirstChunk) {
                             if ($response->logger) {
                                 $info = $response->getInfo();
@@ -243,7 +270,7 @@ trait TransportResponseTrait
                                 ]);
                             }
 
-                            $response->inflate = \extension_loaded('zlib') && $response->inflate && 'gzip' === ($response->headers['content-encoding'][0] ?? null) ? inflate_init(\ZLIB_ENCODING_GZIP) : null;
+                            $response->inflate = \extension_loaded('zlib') && $response->inflate && \in_array(strtolower($response->headers['content-encoding'][0] ?? ''), ['gzip', 'x-gzip'], true) ? inflate_init(\ZLIB_ENCODING_GZIP) : null;
 
                             if ($response->shouldBuffer instanceof \Closure) {
                                 try {
@@ -306,11 +333,45 @@ trait TransportResponseTrait
                 continue;
             }
 
-            if (-1 === self::select($multi, min($timeoutMin, max(0, $timeoutMax - $elapsedTimeout)))) {
+            if (-1 === self::select($multi, min($timeoutMin, max(0, $timeoutMax - $idleTimeMax), max(0, $maxDurationExpiry - hrtime(true) / 1E9)))) {
                 usleep((int) min(500, 1E6 * $timeoutMin));
             }
 
             $elapsedTimeout = hrtime(true) / 1E9 - $lastActivity;
         }
+    }
+
+    /**
+     * Decodes a part of a gzip body, which can be made of several members (see RFC 1952, section 2.2).
+     */
+    private static function inflate(\InflateContext $inflate, string $data): string|false
+    {
+        $inflated = '';
+
+        while ('' !== $data) {
+            $offset = 0;
+
+            if (\ZLIB_STREAM_END !== inflate_get_status($inflate)) {
+                $offset = inflate_get_read_len($inflate);
+            } elseif ("\x1F" !== $data[0]) {
+                // what follows the last member is ignored
+                break;
+            }
+
+            // inflate_add() stops at the end of a member, and starts a new one when it is called again
+            if (false === $chunk = @inflate_add($inflate, $data)) {
+                return false;
+            }
+
+            $inflated .= $chunk;
+
+            if (\ZLIB_STREAM_END !== inflate_get_status($inflate)) {
+                break;
+            }
+
+            $data = substr($data, inflate_get_read_len($inflate) - $offset);
+        }
+
+        return $inflated;
     }
 }

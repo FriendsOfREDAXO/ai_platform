@@ -30,6 +30,8 @@ class AmpBodyV4 implements RequestBody, InputStream
     private ?int $offset = 0;
     private int $length = -1;
     private ?int $uploaded = null;
+    /** @var resource|null */
+    private $resource;
 
     /**
      * @param \Closure|resource|string $body
@@ -43,8 +45,9 @@ class AmpBodyV4 implements RequestBody, InputStream
 
         if (\is_resource($body)) {
             $this->offset = ftell($body);
-            $this->length = fstat($body)['size'];
+            $this->length = stream_get_meta_data($body)['seekable'] ? fstat($body)['size'] ?? -1 : -1;
             $this->body = new ResourceInputStream($body);
+            $this->resource = $body;
         } elseif (\is_string($body)) {
             $this->length = \strlen($body);
             $this->body = $body;
@@ -102,19 +105,25 @@ class AmpBodyV4 implements RequestBody, InputStream
             return $body;
         }
 
+        $read = null !== $body->uploaded;
         $body->uploaded = null;
-
-        if ($body->body instanceof ResourceInputStream) {
-            fseek($body->body->getResource(), $body->offset);
-
-            return new $body($body->body, $body->info, $body->onProgress);
-        }
 
         if (\is_string($body->body)) {
             $body->offset = 0;
+
+            return $body;
         }
 
-        return $body;
+        if (!$read) {
+            return $body;
+        }
+
+        if (!\is_resource($body->resource) || !stream_get_meta_data($body->resource)['seekable'] || 0 !== fseek($body->resource, $body->offset)) {
+            throw new TransportException(\sprintf('Cannot follow the redirect to "%s": the request body cannot be read again.', $body->info['url']));
+        }
+
+        // amphp closes its stream when it reaches the end of the resource, so a new one is created
+        return new $body($body->resource, $body->info, $body->onProgress);
     }
 
     private function doRead(): Promise

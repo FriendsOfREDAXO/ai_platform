@@ -16,6 +16,7 @@ use Symfony\Component\HttpClient\Chunk\ServerSentEvent;
 use Symfony\Component\HttpClient\Exception\EventSourceException;
 use Symfony\Component\HttpClient\Response\AsyncContext;
 use Symfony\Component\HttpClient\Response\AsyncResponse;
+use Symfony\Component\HttpClient\Retry\GenericRetryStrategy;
 use Symfony\Contracts\HttpClient\ChunkInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -88,10 +89,12 @@ final class EventSourceHttpClient implements HttpClientInterface, ResetInterface
             } catch (TransportExceptionInterface) {
                 $state->lastError = $lastError ?? hrtime(true) / 1E9;
 
-                if (null === $state->buffer || ($isTimeout && hrtime(true) / 1E9 - $state->lastError < $state->reconnectionTime)) {
+                if (null === $state->buffer || !\in_array($method, GenericRetryStrategy::IDEMPOTENT_METHODS, true) || ($isTimeout && hrtime(true) / 1E9 - $state->lastError < $state->reconnectionTime)) {
                     yield $chunk;
                 } else {
-                    $options['headers']['Last-Event-ID'] = $state->lastEventId;
+                    if (null !== $state->lastEventId) {
+                        $options['headers']['Last-Event-ID'] = '' === $state->lastEventId ? null : $state->lastEventId;
+                    }
                     $state->buffer = '';
                     $state->lastError = hrtime(true) / 1E9;
                     $context->getResponse()->cancel();
@@ -134,8 +137,15 @@ final class EventSourceHttpClient implements HttpClientInterface, ResetInterface
                 return;
             }
 
-            $content = $state->buffer.$chunk->getContent();
-            $events = preg_split('/((?:\r\n){2,}|\r{2,}|\n{2,})/', $content, -1, \PREG_SPLIT_DELIM_CAPTURE);
+            // The buffer holds no end of event, so the next one starts in its last 2 bytes ("\r\n") at the earliest
+            $offset = max(0, \strlen($state->buffer) - 2);
+            $state->buffer .= $chunk->getContent();
+
+            if (!preg_match('/(?:\r?\n[\r\n]|\r\r)[\r\n]*/', $state->buffer, $m, 0, $offset)) {
+                return;
+            }
+
+            $events = preg_split('/((?:\r?\n[\r\n]|\r\r)[\r\n]*)/', $state->buffer, -1, \PREG_SPLIT_DELIM_CAPTURE);
             $state->buffer = array_pop($events);
 
             for ($i = 0; isset($events[$i]); $i += 2) {
@@ -148,7 +158,8 @@ final class EventSourceHttpClient implements HttpClientInterface, ResetInterface
 
                 $event = new ServerSentEvent($content);
 
-                if ('' !== $event->getId()) {
+                // An empty id resets the cursor, while an event without an id keeps it.
+                if ('' !== $event->getId() || preg_match('/(?:^|[\r\n])id(?:: ?)?[\r\n]/', $content)) {
                     $context->setInfo('last_event_id', $state->lastEventId = $event->getId());
                 }
 
